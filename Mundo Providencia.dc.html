@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>html,body{margin:0;height:100%;background:#070d1a;font-family:'Nunito',system-ui,sans-serif;color:#eaf1ff;overflow:hidden}a{color:#f2c21b}a:hover{color:#fff}input,button,select{font-family:inherit}@keyframes mpIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}@keyframes mpPulse{0%,100%{box-shadow:0 0 0 0 rgba(242,196,27,.5)}50%{box-shadow:0 0 0 8px rgba(242,196,27,0)}}</style>
+<script src="./config.js"></script>
+<script src="./mundo-mapa.js"></script>
+<script src="./mundo-motor.js"></script>
+<script src="./mundo-datos.js"></script>
+<script src="./medidas-motor.js"></script>
+<script src="./inventos-juegos.js"></script>
+<script src="./inventos-banco.js"></script>
+<script src="./medidas-banco.js"></script>
+<script src="./robot-banco.js"></script>
+<script src="./retos-extra.js"></script>
+<script src="./metodo.js"></script>
+<script src="./laboratorio.js"></script>
+<script src="./razonamiento.js"></script>
+<script src="./mundo-profundos.js"></script>
+</helmet>
+
+<div style="position:fixed;inset:0;background:radial-gradient(ellipse at 50% 0%,#14244a 0%,#070d1a 70%)">
+
+<sc-if value="{{ vLogin }}" hint-placeholder-val="{{ true }}">
+<div style="position:absolute;inset:0;overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:28px 16px">
+<div style="width:100%;max-width:620px;margin:auto 0;display:flex;flex-direction:column;gap:16px;animation:mpIn .5s ease-out">
+<div style="display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center">
+<div style="font-size:13px;letter-spacing:.22em;font-weight:900;color:#38d6ff">U. E. P. LA PROVIDENCIA · ROBÓTICA</div>
+<div style="font-size:clamp(36px,6vw,58px);font-weight:900;line-height:1;color:#fff;text-shadow:0 0 30px rgba(56,214,255,.45)">MUNDO PROVIDENCIA</div>
+<div style="font-size:17px;color:#b9c7e6">Un colegio virtual para ustedes dos: retos, niveles, insignias y su personaje que crece todo el año.</div>
+</div>
+<div style="display:flex;gap:6px;background:rgba(255,255,255,.06);padding:5px;border-radius:14px">
+<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3"><button onClick="{{ t.go }}" style="flex:1;border:none;border-radius:10px;padding:11px 8px;font-weight:900;font-size:16px;cursor:pointer;background:{{ t.bg }};color:{{ t.fg }};white-space:nowrap">{{ t.n }}</button></sc-for>
+</div>
+<div style="background:rgba(12,22,44,.92);border:1px solid rgba(56,214,255,.28);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:14px">
+<sc-if value="{{ tNueva }}" hint-placeholder-val="{{ true }}">
+<div style="font-weight:900;font-size:14px;letter-spacing:.1em;color:#38d6ff">CURSO</div>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px"><sc-for list="{{ cursos }}" as="c" hint-placeholder-count="4"><button onClick="{{ c.go }}" style="border:2px solid {{ c.bd }};background:{{ c.bg }};color:#fff;border-radius:12px;padding:10px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px"><span style="font-size:24px">{{ c.ic }}</span><span style="font-weight:900;font-size:15px;white-space:nowrap">{{ c.n }}</span></button></sc-for></div>
+<div style="font-weight:900;font-size:14px;letter-spacing:.1em;color:#38d6ff">PARALELO</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><sc-for list="{{ pars }}" as="p" hint-placeholder-count="4"><button onClick="{{ p.go }}" style="width:52px;height:46px;border-radius:12px;border:2px solid {{ p.bd }};background:{{ p.bg }};color:#fff;font-weight:900;font-size:20px;cursor:pointer">{{ p.n }}</button></sc-for></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px">
+<label style="display:flex;flex-direction:column;gap:5px;font-weight:800;font-size:14px;color:#2f7bff">JUGADOR 1 · teclas W A S D<input value="{{ f.a }}" onChange="{{ setA }}" placeholder="Nombre y apellido" style="padding:12px;border-radius:10px;border:2px solid #2f7bff;background:#0b1630;color:#fff;font-size:16px"></label>
+<label style="display:flex;flex-direction:column;gap:5px;font-weight:800;font-size:14px;color:#ff6b9a">JUGADOR 2 · flechas ← ↑ → ↓<input value="{{ f.b }}" onChange="{{ setB }}" placeholder="Nombre y apellido" style="padding:12px;border-radius:10px;border:2px solid #ff6b9a;background:#0b1630;color:#fff;font-size:16px"></label>
+</div>
+<label style="display:flex;align-items:center;gap:10px;font-weight:800;font-size:14px;color:#b9c7e6">N.º de computadora<input value="{{ f.pc }}" onChange="{{ setPc }}" placeholder="1–20" style="width:90px;padding:10px;border-radius:10px;border:2px solid #34466e;background:#0b1630;color:#fff;font-size:16px"></label>
+<button onClick="{{ crear }}" style="background:#f2c21b;color:#13202e;border:none;border-radius:14px;padding:15px;font-weight:900;font-size:19px;cursor:pointer">Crear nuestro personaje →</button>
+</sc-if>
+<sc-if value="{{ tCont }}" hint-placeholder-val="{{ false }}">
+<div style="font-size:16px;color:#b9c7e6">Escriban el código de su pareja (está en su pantalla y en la hoja del docente).</div>
+<input value="{{ f.cod }}" onChange="{{ setCod }}" placeholder="MP-XXXXX" style="padding:14px;border-radius:12px;border:2px solid #38d6ff;background:#0b1630;color:#fff;font-size:24px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;text-align:center">
+<button onClick="{{ continuar }}" style="background:#38d6ff;color:#06121f;border:none;border-radius:14px;padding:15px;font-weight:900;font-size:19px;cursor:pointer">Continuar la aventura →</button>
+</sc-if>
+<sc-if value="{{ tDoc }}" hint-placeholder-val="{{ false }}">
+<div style="font-size:16px;color:#b9c7e6">Panel del docente: monitor en vivo, ranking, apoyo, cerrar lugares, mensajes a todas las pantallas y notas.</div>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px"><sc-for list="{{ cursos }}" as="c" hint-placeholder-count="4"><button onClick="{{ c.go }}" style="border:2px solid {{ c.bd }};background:{{ c.bg }};color:#fff;border-radius:12px;padding:8px 4px;cursor:pointer;font-weight:900;white-space:nowrap">{{ c.ic }} {{ c.n }}</button></sc-for></div>
+<input value="{{ f.clave }}" onChange="{{ setClave }}" type="password" placeholder="Clave del docente" style="padding:14px;border-radius:12px;border:2px solid #a66bff;background:#0b1630;color:#fff;font-size:18px">
+<button onClick="{{ docente }}" style="background:#a66bff;color:#fff;border:none;border-radius:14px;padding:15px;font-weight:900;font-size:19px;cursor:pointer">Entrar como docente</button>
+</sc-if>
+<sc-if value="{{ msgVis }}" hint-placeholder-val="{{ false }}"><div style="background:rgba(255,107,154,.15);border:1px solid #ff6b9a;border-radius:10px;padding:10px 12px;font-weight:800;color:#ffc2d6">{{ msg }}</div></sc-if>
+</div>
+<div style="text-align:center;font-size:13px;color:#7f8db0">{{ modoTxt }}</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ vAvatar }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:24px 16px">
+<div style="width:100%;max-width:900px;margin:auto 0;display:flex;flex-direction:column;gap:16px;animation:mpIn .5s ease-out">
+<div style="text-align:center"><div style="font-size:13px;letter-spacing:.2em;font-weight:900;color:#38d6ff">PASO 1 · SU PERSONAJE</div><div style="font-size:clamp(28px,4vw,42px);font-weight:900">Así los verán en el colegio</div><div style="font-size:16px;color:#b9c7e6">Al subir de nivel desbloquean accesorios nuevos.</div></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px">
+<sc-for list="{{ avs }}" as="v" hint-placeholder-count="2">
+<div style="background:rgba(12,22,44,.92);border:2px solid {{ v.color }};border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;align-items:center;gap:14px"><div style="width:74px;height:74px;border-radius:50%;background:{{ v.color }};display:flex;align-items:center;justify-content:center;font-size:38px;box-shadow:0 0 24px {{ v.color }}">{{ v.accIc }}</div><div style="min-width:0"><div style="font-size:12px;font-weight:900;color:{{ v.color }};white-space:nowrap">{{ v.tag }}</div><div style="font-size:20px;font-weight:900">{{ v.full }}</div></div></div>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:800;color:#b9c7e6">Apodo en el juego (máx. 10)<input value="{{ v.name }}" onChange="{{ v.setName }}" maxlength="10" style="padding:10px;border-radius:10px;border:2px solid #34466e;background:#0b1630;color:#fff;font-size:17px;font-weight:800"></label>
+<div style="font-size:13px;font-weight:800;color:#b9c7e6">Color</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><sc-for list="{{ v.cols }}" as="c" hint-placeholder-count="8"><button onClick="{{ c.go }}" style="width:38px;height:38px;border-radius:50%;background:{{ c.c }};border:3px solid {{ c.bd }};cursor:pointer"></button></sc-for></div>
+<div style="font-size:13px;font-weight:800;color:#b9c7e6">Accesorio</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><sc-for list="{{ v.accs }}" as="a" hint-placeholder-count="6"><button onClick="{{ a.go }}" title="{{ a.tip }}" style="min-width:52px;height:46px;border-radius:12px;border:2px solid {{ a.bd }};background:{{ a.bg }};color:#fff;font-size:22px;cursor:pointer;opacity:{{ a.op }};display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1"><span>{{ a.ic }}</span><span style="font-size:10px;font-weight:900">{{ a.lv }}</span></button></sc-for></div>
+</div>
+</sc-for>
+</div>
+<button onClick="{{ entrar }}" style="align-self:center;background:#f2c21b;color:#13202e;border:none;border-radius:14px;padding:15px 34px;font-weight:900;font-size:20px;cursor:pointer;animation:mpPulse 1.6s infinite">Entrar al colegio →</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ vJuego }}" hint-placeholder-val="{{ false }}">
+<div ref="{{ cvBox }}" style="position:absolute;inset:0"><canvas ref="{{ cvRef }}" style="display:block"></canvas></div>
+<div style="position:absolute;left:12px;top:12px;display:flex;flex-direction:column;gap:8px;max-width:min(420px,calc(100% - 24px));pointer-events:none">
+<div style="background:rgba(7,13,26,.86);border:1px solid rgba(56,214,255,.35);border-radius:16px;padding:10px 12px;display:flex;gap:12px;align-items:center;backdrop-filter:blur(6px);pointer-events:auto">
+<div style="width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#2f7bff,#a66bff);display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;box-shadow:0 0 18px rgba(166,107,255,.5)"><div style="font-size:10px;font-weight:900">NIVEL</div><div style="font-size:24px;font-weight:900;line-height:1">{{ hud.niv }}</div></div>
+<div style="min-width:0;flex:1;display:flex;flex-direction:column;gap:4px">
+<div style="font-weight:900;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ hud.nombres }}</div>
+<div style="font-size:12px;color:#b9c7e6;font-weight:800">{{ hud.sub }}</div>
+<div style="height:8px;border-radius:4px;background:#1b2747;overflow:hidden"><div style="height:100%;width:{{ hud.xpW }};background:linear-gradient(90deg,#38d6ff,#a66bff)"></div></div>
+</div>
+</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;pointer-events:auto">
+<div style="background:rgba(7,13,26,.86);border:1px solid #f2c21b;border-radius:12px;padding:6px 10px;font-weight:900;font-size:14px;white-space:nowrap">📝 Nota {{ hud.nota }}</div>
+<div style="background:rgba(7,13,26,.86);border:1px solid #2ee86d;border-radius:12px;padding:6px 10px;font-weight:900;font-size:14px;white-space:nowrap">✅ {{ hud.ok }}</div>
+<div style="background:rgba(7,13,26,.86);border:1px solid #ff8a3d;border-radius:12px;padding:6px 10px;font-weight:900;font-size:14px;white-space:nowrap">🔥 Racha {{ hud.racha }}</div>
+<div style="background:rgba(7,13,26,.86);border:1px solid #a66bff;border-radius:12px;padding:6px 10px;font-weight:900;font-size:14px;white-space:nowrap">🏅 {{ hud.ins }}</div>
+</div>
+</div>
+<div style="position:absolute;right:12px;top:12px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:50%">
+<button onClick="{{ abrirPerfil }}" style="background:rgba(7,13,26,.86);border:1px solid #38d6ff;color:#fff;border-radius:12px;padding:9px 12px;font-weight:900;cursor:pointer;white-space:nowrap">🧑‍🚀 Personaje</button>
+<button onClick="{{ abrirRank }}" style="background:rgba(7,13,26,.86);border:1px solid #f2c21b;color:#fff;border-radius:12px;padding:9px 12px;font-weight:900;cursor:pointer;white-space:nowrap">🏆 Ranking</button>
+<sc-if value="{{ esDoc }}" hint-placeholder-val="{{ false }}"><button onClick="{{ abrirDoc }}" style="background:#a66bff;border:none;color:#fff;border-radius:12px;padding:9px 12px;font-weight:900;cursor:pointer;white-space:nowrap">🧑‍🏫 Panel docente</button></sc-if>
+<button onClick="{{ salir }}" style="background:rgba(7,13,26,.86);border:1px solid #5b6478;color:#b9c7e6;border-radius:12px;padding:9px 12px;font-weight:900;cursor:pointer;white-space:nowrap">Salir</button>
+</div>
+<div style="position:absolute;left:50%;bottom:58px;transform:translateX(-50%);width:max-content;max-width:min(620px,calc(100% - 24px));pointer-events:none">
+<div style="background:rgba(7,13,26,.9);border:2px solid #f2c21b;border-radius:16px;padding:9px 16px;display:flex;gap:10px;align-items:center;box-shadow:0 0 24px rgba(242,196,27,.25)"><div style="font-size:22px">{{ mision.ic }}</div><div style="min-width:0"><div style="font-size:11px;letter-spacing:.14em;font-weight:900;color:#f2c21b">{{ mision.tag }}</div><div style="font-size:15px;font-weight:900;line-height:1.25">{{ mision.t }}</div></div></div>
+</div>
+<div style="position:absolute;left:12px;bottom:12px;display:flex;flex-direction:column;gap:6px;pointer-events:none;max-width:calc(100% - 210px)">
+<sc-if value="{{ hint }}" hint-placeholder-val="{{ false }}"><div style="position:fixed;left:50%;bottom:132px;transform:translateX(-50%);white-space:nowrap;background:rgba(242,196,27,.95);color:#13202e;border-radius:12px;padding:8px 12px;font-weight:900;font-size:14px">👥 Los DOS jugadores deben entrar al anillo para abrir el reto.</div></sc-if>
+<div style="background:rgba(7,13,26,.86);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:7px 12px;font-size:13px;font-weight:800;color:#b9c7e6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">📍 {{ zonaN }} · J1: W A S D · J2: ← ↑ → ↓ · Código: <b style="color:#fff">{{ hud.cod }}</b></div>
+</div>
+<sc-if value="{{ toastVis }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;left:50%;bottom:180px;transform:translateX(-50%);background:#2ee86d;color:#06121f;border-radius:16px;padding:12px 20px;font-weight:900;font-size:17px;box-shadow:0 0 30px rgba(46,232,109,.5);animation:mpIn .3s;max-width:calc(100% - 24px);text-align:center">{{ toast }}</div></sc-if>
+<sc-if value="{{ bcVis }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;inset:0;background:rgba(7,13,26,.82);display:flex;align-items:center;justify-content:center;padding:20px;z-index:40"><div style="max-width:760px;background:#0c1630;border:3px solid #a66bff;border-radius:22px;padding:28px;text-align:center;display:flex;flex-direction:column;gap:12px;box-shadow:0 0 60px rgba(166,107,255,.4)"><div style="font-size:14px;letter-spacing:.2em;font-weight:900;color:#a66bff">🧑‍🏫 EL DOCENTE TOMÓ EL CONTROL</div><div style="font-size:clamp(24px,3.6vw,40px);font-weight:900;line-height:1.2">{{ bc }}</div><div style="font-size:15px;color:#b9c7e6">Miren al frente y escuchen. El juego sigue cuando el docente lo libere.</div></div></div></sc-if>
+</sc-if>
+
+<sc-if value="{{ vReto }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:rgba(7,13,26,.94);z-index:30;display:flex;flex-direction:column">
+<div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid rgba(56,214,255,.3);background:#0a1428;flex-wrap:wrap">
+<button onClick="{{ cerrarOv }}" style="background:transparent;border:1px solid #38d6ff;color:#38d6ff;border-radius:10px;padding:8px 12px;font-weight:900;cursor:pointer;white-space:nowrap">← Volver al colegio</button>
+<div style="font-size:24px">{{ reto.ic }}</div>
+<div style="background:#f2c21b;color:#13202e;border-radius:999px;padding:5px 12px;font-weight:900;font-size:13px;white-space:nowrap;flex:none">{{ reto.mouseTxt }}</div>
+<div style="min-width:0;flex:1"><div style="font-size:11px;letter-spacing:.14em;font-weight:900;color:{{ reto.rc }}">{{ reto.tag }}</div><div style="font-size:18px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ reto.n }}</div></div>
+<div style="font-weight:900;font-size:14px;color:#f2c21b;white-space:nowrap">{{ reto.prog }}</div>
+</div>
+<div style="flex:1;overflow:auto;background:#f4f7fc;color:#13202e"><div style="max-width:1180px;margin:0 auto;padding:16px">{{ retoEl }}</div></div>
+<sc-if value="{{ reto.okVis }}" hint-placeholder-val="{{ false }}"><div style="display:flex;justify-content:center;gap:10px;padding:12px;background:#0a1428;border-top:2px solid #2ee86d;flex-wrap:wrap"><div style="font-weight:900;font-size:18px;color:#2ee86d;align-self:center">{{ reto.okTxt }}</div><button onClick="{{ reto.sig }}" style="background:#2ee86d;color:#06121f;border:none;border-radius:12px;padding:12px 22px;font-weight:900;font-size:17px;cursor:pointer;white-space:nowrap">{{ reto.sigT }}</button></div></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ vPanel }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:rgba(7,13,26,.88);z-index:35;overflow:auto;padding:20px 14px">
+<div style="max-width:980px;margin:0 auto;background:#0c1630;border:1px solid rgba(56,214,255,.35);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:14px;animation:mpIn .3s">
+<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div style="font-size:26px">{{ pn.ic }}</div><div style="flex:1;min-width:0"><div style="font-size:12px;letter-spacing:.16em;font-weight:900;color:#38d6ff">{{ pn.tag }}</div><div style="font-size:24px;font-weight:900">{{ pn.t }}</div></div><button onClick="{{ cerrarOv }}" style="background:#f2c21b;color:#13202e;border:none;border-radius:12px;padding:10px 16px;font-weight:900;cursor:pointer;white-space:nowrap">Cerrar ✕</button></div>
+
+<sc-if value="{{ pn.perfil }}" hint-placeholder-val="{{ false }}">
+<div style="background:linear-gradient(90deg,rgba(242,196,27,.18),rgba(255,107,154,.12));border:1px solid #f2c21b;border-radius:14px;padding:10px 14px;font-weight:900;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font-size:24px">📆</span><span style="flex:1;min-width:200px">{{ pf.semTxt }}</span><button onClick="{{ pf.semGo }}" style="background:#f2c21b;color:#13202e;border:none;border-radius:10px;padding:8px 14px;font-weight:900;cursor:pointer;white-space:nowrap">Jugar ahora</button></div>
+<div style="font-size:13px;letter-spacing:.14em;font-weight:900;color:#38d6ff">CARNET INDIVIDUAL · CADA UNO LLEVA SU PERSONAJE TODO EL AÑO</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px">
+<sc-for list="{{ pf.carnets }}" as="c" hint-placeholder-count="2">
+<div style="background:#0a1226;border:2px solid {{ c.color }};border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;gap:12px;align-items:center"><div style="width:60px;height:60px;border-radius:50%;background:{{ c.color }};display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 0 18px {{ c.color }};flex:none">{{ c.ic }}</div><div style="min-width:0;flex:1"><div style="font-weight:900;font-size:17px;line-height:1.2">{{ c.n }}</div><div style="font-size:13px;font-weight:900;color:{{ c.color }}">{{ c.nv }}</div><div style="font-size:12px;color:#8fa0c4;font-weight:800">{{ c.xp }}</div></div><div style="text-align:right;white-space:nowrap"><div style="font-weight:900;font-size:20px;color:#f2c21b">{{ c.coins }}</div><div style="font-size:11px;color:#8fa0c4;font-weight:800">{{ c.prof }}</div></div></div>
+<div style="font-size:11px;letter-spacing:.14em;font-weight:900;color:#8fa0c4">TIENDA · MASCOTAS, EFECTOS Y ACCESORIOS</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px"><sc-for list="{{ c.tienda }}" as="t" hint-placeholder-count="8"><button onClick="{{ t.go }}" title="{{ t.n }}" style="background:#070d1a;border:2px solid {{ t.bd }};border-radius:12px;padding:7px 4px;color:#fff;cursor:pointer;opacity:{{ t.op }};display:flex;flex-direction:column;align-items:center;gap:2px"><span style="font-size:24px;line-height:1">{{ t.ic }}</span><span style="font-size:11px;font-weight:800;line-height:1.15;text-align:center">{{ t.n }}</span><span style="font-size:11px;font-weight:900;color:{{ t.bd }};white-space:nowrap">{{ t.est }}</span></button></sc-for></div>
+</div>
+</sc-for>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px">
+<sc-for list="{{ pf.ramas }}" as="r" hint-placeholder-count="7"><div style="background:#0a1226;border:1px solid {{ r.c }};border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px"><div style="display:flex;align-items:center;gap:8px"><span style="font-size:22px">{{ r.ic }}</span><span style="font-weight:900;flex:1">{{ r.n }}</span><span style="font-weight:900;color:{{ r.c }};white-space:nowrap">Nv {{ r.nv }}</span></div><div style="height:8px;border-radius:4px;background:#1b2747;overflow:hidden"><div style="height:100%;width:{{ r.w }};background:{{ r.c }}"></div></div><div style="font-size:12px;color:#8fa0c4;font-weight:800">{{ r.xp }}</div></div></sc-for>
+</div>
+<div style="font-size:13px;letter-spacing:.14em;font-weight:900;color:#a66bff">INSIGNIAS · {{ pf.nIns }}</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px"><sc-for list="{{ pf.ins }}" as="i" hint-placeholder-count="12"><div style="background:{{ i.bg }};border:1px solid {{ i.bd }};border-radius:14px;padding:10px 6px;text-align:center;opacity:{{ i.op }}"><div style="font-size:30px;filter:{{ i.fl }}">{{ i.ic }}</div><div style="font-size:12px;font-weight:900;line-height:1.2">{{ i.n }}</div></div></sc-for></div>
+<div style="font-size:13px;letter-spacing:.14em;font-weight:900;color:#ff6b9a">RETOS PROFUNDOS · ESCALERA 1 → 60</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px"><sc-for list="{{ pf.prof }}" as="q" hint-placeholder-count="12"><button onClick="{{ q.go }}" style="text-align:left;background:#0a1226;border:1px solid #2b3a5c;border-radius:12px;padding:9px 10px;color:#fff;cursor:pointer;display:flex;flex-direction:column;gap:5px"><div style="display:flex;gap:8px;align-items:center"><span style="font-size:20px">{{ q.ic }}</span><span style="font-weight:900;font-size:14px;flex:1;min-width:0">{{ q.n }}</span><span style="font-weight:900;color:#f2c21b;white-space:nowrap">Nv {{ q.lv }}</span></div><div style="height:6px;background:#1d2a48;border-radius:3px;overflow:hidden"><div style="width:{{ q.w }};height:100%;background:#ff6b9a"></div></div></button></sc-for></div>
+<div style="font-size:13px;letter-spacing:.14em;font-weight:900;color:#2ee86d">RETOS DEL CURSO · {{ pf.okTxt }}</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px"><sc-for list="{{ pf.retos }}" as="r" hint-placeholder-count="10"><div style="display:flex;gap:8px;align-items:center;background:#0a1226;border-radius:10px;padding:7px 10px;font-size:14px;font-weight:800"><span>{{ r.e }}</span><span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.n }}</span><span style="color:#8fa0c4;white-space:nowrap">{{ r.l }}</span></div></sc-for></div>
+</sc-if>
+
+<sc-if value="{{ pn.rank }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{ rk.filtros }}" as="x" hint-placeholder-count="5"><button onClick="{{ x.go }}" style="border:1px solid {{ x.bd }};background:{{ x.bg }};color:#fff;border-radius:10px;padding:7px 12px;font-weight:900;cursor:pointer;white-space:nowrap">{{ x.n }}</button></sc-for></div>
+<div style="display:flex;flex-direction:column;gap:6px"><sc-for list="{{ rk.filas }}" as="r" hint-placeholder-count="8"><div style="display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:10px;align-items:center;background:{{ r.bg }};border:1px solid {{ r.bd }};border-radius:14px;padding:9px 12px"><div style="font-size:22px;font-weight:900;text-align:center">{{ r.pos }}</div><div style="min-width:0"><div style="font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.n }}</div><div style="font-size:12px;color:#8fa0c4;font-weight:800">{{ r.sub }}</div></div><div style="text-align:right;white-space:nowrap"><div style="font-weight:900;font-size:18px;color:#f2c21b">{{ r.xp }}</div><div style="font-size:12px;color:#8fa0c4;font-weight:800">{{ r.ins }}</div></div></div></sc-for></div>
+<sc-if value="{{ rk.vacio }}" hint-placeholder-val="{{ false }}"><div style="color:#8fa0c4;font-weight:800;text-align:center;padding:16px">Todavía no hay parejas en este grupo.</div></sc-if>
+</sc-if>
+
+<sc-if value="{{ pn.doc }}" hint-placeholder-val="{{ false }}">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px">
+<div style="background:#0a1226;border:1px solid #a66bff;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px"><div style="font-weight:900;color:#a66bff">📢 TOMAR EL CONTROL</div><input value="{{ dc.bc }}" onChange="{{ dc.setBc }}" placeholder="Mensaje para todas las pantallas" style="padding:10px;border-radius:10px;border:1px solid #34466e;background:#070d1a;color:#fff;font-size:15px"><div style="display:flex;gap:6px;flex-wrap:wrap"><button onClick="{{ dc.enviar }}" style="background:#a66bff;color:#fff;border:none;border-radius:10px;padding:9px 12px;font-weight:900;cursor:pointer">Pausar y mostrar</button><button onClick="{{ dc.liberar }}" style="background:#2ee86d;color:#06121f;border:none;border-radius:10px;padding:9px 12px;font-weight:900;cursor:pointer">Liberar</button></div><div style="font-size:12px;color:#8fa0c4">{{ dc.estado }}</div></div>
+<div style="background:#0a1226;border:1px solid #ff6b9a;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px"><div style="font-weight:900;color:#ff6b9a">🔒 ABRIR / CERRAR LUGARES</div><div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{ dc.lugares }}" as="l" hint-placeholder-count="8"><button onClick="{{ l.go }}" style="border:1px solid {{ l.bd }};background:{{ l.bg }};color:#fff;border-radius:10px;padding:6px 10px;font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap">{{ l.n }}</button></sc-for></div></div>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><div style="font-weight:900;color:#38d6ff;flex:1;min-width:200px">👀 MONITOR EN VIVO · {{ dc.nTxt }}</div><button onClick="{{ dc.csv }}" style="background:#2ee86d;color:#06121f;border:none;border-radius:10px;padding:9px 14px;font-weight:900;cursor:pointer;white-space:nowrap">⬇ Notas a Excel (CSV)</button><button onClick="{{ dc.refrescar }}" style="background:transparent;border:1px solid #38d6ff;color:#38d6ff;border-radius:10px;padding:9px 14px;font-weight:900;cursor:pointer;white-space:nowrap">↻ Actualizar</button></div>
+<div style="display:flex;flex-direction:column;gap:6px"><sc-for list="{{ dc.filas }}" as="r" hint-placeholder-count="6"><div style="display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) auto auto;gap:10px;align-items:center;background:#0a1226;border:1px solid #1f2d52;border-radius:12px;padding:8px 12px"><div style="min-width:0"><div style="font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.n }}</div><div style="font-size:12px;color:#8fa0c4;font-weight:800">{{ r.sub }}</div></div><div style="font-size:13px;font-weight:800;color:#b9c7e6">{{ r.donde }}</div><div style="font-weight:900;color:#f2c21b;white-space:nowrap">{{ r.nota }}</div><button onClick="{{ r.apoyo }}" style="border:1px solid {{ r.apBd }};background:{{ r.apBg }};color:#fff;border-radius:10px;padding:6px 10px;font-weight:900;font-size:12px;cursor:pointer;white-space:nowrap">{{ r.apT }}</button></div></sc-for></div>
+</sc-if>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ cargando }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;inset:0;background:rgba(7,13,26,.8);display:flex;align-items:center;justify-content:center;z-index:50;font-weight:900;font-size:20px">Cargando…</div></sc-if>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:&quot;100%&quot;,&quot;height&quot;:&quot;100%&quot;}}">
+const KEY = 'mundo_v1', ALL = 'mundo_all_v1';
+const CFG = () => window.MUNDO_CONFIG || {};
+const URL_ = () => String(CFG().scriptUrl || '').trim();
+const D = () => window.MUNDO_DATOS, MP = () => window.MUNDO_MAPA;
+const r2 = n => Math.round(n * 100) / 100, fmt = n => r2(n).toFixed(2).replace('.', ',');
+const codigo = () => 'MP-' + Array.from({ length: 5 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
+class EB extends React.Component {
+  constructor(p) { super(p); this.state = { e: null }; }
+  static getDerivedStateFromError(e) { return { e }; }
+  render() { return this.state.e ? React.createElement('div', { style: { padding: 20, fontWeight: 800 } }, 'Este reto tuvo un problema. ', React.createElement('button', { onClick: () => { this.setState({ e: null }); this.props.retry && this.props.retry(); }, style: { marginLeft: 8, padding: '6px 12px', fontWeight: 900 } }, 'Reintentar')) : this.props.children; }
+}
+class Component extends DCLogic {
+  state = { vista: 'login', tab: 'nueva', f: { curso: '8vo', par: 'A', a: '', b: '', pc: '', cod: '', clave: '' }, msg: '', st: null, ov: null, cur: null, k: 0, ok: false, toast: '', hint: false, zona: '', rk: [], rkF: 'curso', cfg: { cerradas: {}, apoyo: {}, bc: '' }, bcIn: '', doc: false, cargando: false };
+  componentDidMount() { window.__mpC = this;
+    try { const st = JSON.parse(localStorage.getItem(KEY) || 'null'); if (st && st.id) this.setState({ st, vista: 'juego' }); } catch (e) {}
+    this._cfgT = setInterval(() => this.leerCfg(), 8000); this.leerCfg();
+    this.cvBox = React.createRef(); this.cvRef = el => { if (el && !this.eng && window.MUNDO) this.montar(el); if (!el && this.eng) { this.eng.destroy(); this.eng = null; } };
+    this.forceUpdate();
+  }
+  componentWillUnmount() { clearInterval(this._cfgT); clearTimeout(this._sv); clearTimeout(this._tt); if (this.eng) this.eng.destroy(); }
+  componentDidUpdate() { this.sync(); }
+  // ---------- datos ----------
+  J() { const I = window.INV; if (!this._J && I && I.BANCO && I.MEDIR && I.ROBOT && I.EXTRA && I.METODO && I.LAB) this._J = I.make(React); return this._J; }
+  maq(st) { st = st || this.state.st || {}; return (window.INV && window.INV.MAQ[st.curso]) || []; }
+  est(st) { st = st || this.state.st; if (!st || !D() || !MP()) return []; const k = st.curso; if (!this._est || this._estK !== k) { this._est = D().estaciones(k, this.maq(st), MP()); this._estK = k; } return this._est; }
+  m(id) { return ((this.state.st || {}).m || {})[id] || {}; }
+  hecha(E) { return E.ids.every(id => this.m(id).ok); }
+  stats(st) { st = st || this.state.st || {}; const M = st.m || {}, ok = Object.values(M).filter(x => x.ok); const xp = st.xp || {}, ramas2 = Object.values(xp).filter(v => D().nivel(v) >= 2).length;
+    return { ok: ok.length, rachaMax: st.rachaMax || 0, oro: ok.filter(x => x.med === '🥇').length, lugares: Object.keys(st.visit || {}).length, otras: Object.keys(st.otras || {}).length, ramas2, todo: this.maq(st).length > 0 && ok.length >= this.maq(st).length, sinp: ok.filter(x => !x.err).length, dias: Object.keys(st.dias || {}).length, profMax: Math.max(0, ...Object.values(st.prof || {})), profN: Object.keys(st.prof || {}).length, semana: Object.keys(st.semanaOk || {}).length, chips: Object.keys(st.chips || {}).length, chipsT: ((MP() || {}).chips || []).length, cofres: Object.keys(st.cofres || {}).length }; }
+  insignias(st) { const s = this.stats(st); return D().INSIGNIAS.filter(i => i[3](s)).map(i => i[0]); }
+  xpTot(st) { st = st || this.state.st || {}; return Object.values(st.xp || {}).reduce((a, b) => a + b, 0) + this.insignias(st).length * 25; }
+  nota(st) { st = st || this.state.st || {}; const L = this.maq(st); if (!L.length) return 0; let s = 0; L.forEach(q => { s += (((st.m || {})[q[0]]) || {}).pts || 0; }); return r2(Math.min(10, s * 10 / L.length)); }
+  apoyo() { const st = this.state.st; return !!(st && ((this.state.cfg.apoyo || {})[st.id] || st.apoyo)); }
+  upd(ch, cb) { const st = Object.assign({}, this.state.st, ch); this.setState({ st }, cb); try { localStorage.setItem(KEY, JSON.stringify(st)); if (!this.state.doc) { const all = JSON.parse(localStorage.getItem(ALL) || '{}'); all[st.id] = st; localStorage.setItem(ALL, JSON.stringify(all)); } } catch (e) {} clearTimeout(this._sv); this._sv = setTimeout(() => this.guardar(), 1500); }
+  resumen(st) { const ins = this.insignias(st), xp = this.xpTot(st); return { modo: 'save', id: st.id, curso: st.curso, par: st.par, pc: st.pc, a: st.a.full, b: st.b.full, nivel: D().nivel(xp), xp, nota: this.nota(st), ok: this.stats(st).ok, total: this.maq(st).length, racha: st.racha || 0, ins: ins.length, zona: st.zona || '', datos: JSON.stringify(st), prof: JSON.stringify(st.prof || {}) }; }
+  ck(p, st) { return D().claveAlumno((p || {}).full, st.curso, st.par); }
+  indiv(k, st) { st = st || this.state.st || {}; const p = st[k] || {}, car = p.car || {}, pares = car.pares || {}; let xp = 0, co = 0; Object.keys(pares).forEach(id => { if (id !== st.id) { xp += pares[id].xp || 0; co += pares[id].coins || 0; } }); xp += this.xpTot(st); co += st.coins || 0;
+    const prof = Object.assign({}, car.prof || {}); Object.keys(st.prof || {}).forEach(f => { prof[f] = Math.max(prof[f] || 0, st.prof[f]); }); const items = Object.assign({}, car.items || {}, p.items || {}), gastado = Math.max(car.gastado || 0, p.gastado || 0);
+    return { xp, nivel: D().nivel(xp), coins: Math.max(0, co - gastado), gastado, prof, items, profMax: Math.max(0, ...Object.values(prof)), pares: Object.keys(pares).filter(i => i !== st.id).length + 1 }; }
+  carnet(k, st) { const p = st[k], I = this.indiv(k, st), car = p.car || {}, pares = Object.assign({}, car.pares || {}, { [st.id]: { xp: this.xpTot(st), coins: st.coins || 0 } });
+    return { clave: this.ck(p, st), nombre: p.full, curso: st.curso, par: st.par, nivel: I.nivel, xp: I.xp, coins: I.coins, profMax: I.profMax, ins: this.insignias(st).length, datos: JSON.stringify({ pares, prof: I.prof, items: I.items, gastado: I.gastado, eq: { color: p.color, acc: p.acc, pet: p.pet || '', fx: p.fx || '', name: p.name } }) }; }
+  async cargarCarnets() { const st = this.state.st; if (!st) return; const ks = ['a', 'b'].map(k => this.ck(st[k], st)); let got = {};
+    try { if (URL_()) { const r = await this.getJ('carnet=' + encodeURIComponent(ks.join(','))); got = (r && r.carnets) || {}; } else { const all = JSON.parse(localStorage.getItem('mp_carnets') || '{}'); ks.forEach(k => { if (all[k]) got[k] = all[k]; }); } } catch (e) {}
+    const cur = this.state.st, ch = {}, quien = []; ['a', 'b'].forEach((k, i) => { const c = got[ks[i]]; if (c && c.pares) { const eq = c.eq || {}; ch[k] = Object.assign({}, cur[k], { car: c, color: eq.color || cur[k].color, acc: eq.acc || 'nada', pet: eq.pet || '', fx: eq.fx || '', name: eq.name || cur[k].name }); quien.push(ch[k].name); } });
+    if (quien.length) { this.upd(ch); this.avisar('🪪 Personaje recuperado: ' + quien.join(' y ') + '. ¡Siguen subiendo desde donde quedaron!'); } }
+  tienda(k, id) { const st = this.state.st, T = D().TIENDA.find(t => t[0] === id); if (!st || !T || this.state.doc) return; const p = st[k], I = this.indiv(k, st), campo = T[4] === 'pet' ? 'pet' : T[4] === 'fx' ? 'fx' : 'acc';
+    if (I.items[id]) { const quitar = p[campo] === id; return this.upd({ [k]: Object.assign({}, p, { [campo]: quitar ? (campo === 'acc' ? 'nada' : '') : id }) }); }
+    if (I.coins < T[3]) return this.avisar('🪙 A ' + p.name + ' le faltan ' + (T[3] - I.coins) + ' monedas para ' + T[2] + '. ¡Sigan resolviendo retos!');
+    this.upd({ [k]: Object.assign({}, p, { items: Object.assign({}, p.items, { [id]: 1 }), gastado: I.gastado + T[3], [campo]: id }) }); this.son(true); this.avisar('🛍 ' + p.name + ' compró ' + T[2] + ' ' + T[1]); }
+  async guardar() { const st = this.state.st; if (!st || this.state.doc) return; let cs = []; try { cs = ['a', 'b'].map(k => this.carnet(k, st)); const all = JSON.parse(localStorage.getItem('mp_carnets') || '{}'); cs.forEach(c => { all[c.clave] = Object.assign(JSON.parse(c.datos), { nombre: c.nombre, curso: c.curso, par: c.par, nivel: c.nivel, xp: c.xp, profMax: c.profMax, ins: c.ins }); }); localStorage.setItem('mp_carnets', JSON.stringify(all)); } catch (e) {}
+    if (!URL_()) return; const P = b => fetch(URL_(), { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(b) }); try { await P(this.resumen(st)); if (cs.length) await P({ modo: 'carnets', lista: cs }); } catch (e) {} }
+  async getJ(q) { const r = await fetch(URL_() + (URL_().includes('?') ? '&' : '?') + q + '&t=' + Date.now()); return JSON.parse(await r.text()); }
+  async leerCfg() { if (!URL_()) { try { const c = JSON.parse(localStorage.getItem('mundo_cfg') || 'null'); if (c) this.setState({ cfg: c }); } catch (e) {} return; } try { const r = await this.getJ('cfg=1'); if (r && r.cfg) this.setState({ cfg: Object.assign({ cerradas: {}, apoyo: {}, bc: '' }, r.cfg) }); } catch (e) {} }
+  async ponerCfg(ch) { const cfg = Object.assign({}, this.state.cfg, ch); this.setState({ cfg }); if (!URL_()) { localStorage.setItem('mundo_cfg', JSON.stringify(cfg)); return; } try { await fetch(URL_(), { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ modo: 'cfg', clave: this.state.f.clave, cfg }) }); } catch (e) {} }
+  async cargarRank() { if (!URL_()) { try { const all = JSON.parse(localStorage.getItem(ALL) || '{}'); this.setState({ rk: Object.values(all).map(st => this.resumen(st)), rkInd: Object.values(JSON.parse(localStorage.getItem('mp_carnets') || '{}')) }); } catch (e) {} return; } try { const r = await this.getJ('rank=1'); this.setState({ rk: (r && r.filas) || [] }); const r2 = await this.getJ('ind=1'); this.setState({ rkInd: (r2 && r2.filas) || [] }); } catch (e) {} }
+  son(ok) { try { const A = this._ac || (this._ac = new (window.AudioContext || window.webkitAudioContext)()), t = A.currentTime; (ok ? [523, 659, 784, 1047] : [220, 160]).forEach((f, i) => { const o = A.createOscillator(), g = A.createGain(); o.frequency.value = f; o.type = 'triangle'; g.gain.setValueAtTime(0.0001, t + i * 0.09); g.gain.exponentialRampToValueAtTime(0.12, t + i * 0.09 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.09 + 0.22); o.connect(g); g.connect(A.destination); o.start(t + i * 0.09); o.stop(t + i * 0.09 + 0.25); }); } catch (e) {} }
+  chip(k, quien) { const st = this.state.st; if (!st || this.state.doc || (st.chips || {})[k]) return; const chips = Object.assign({}, st.chips, { [k]: 1 }), n = Object.keys(chips).length, T = (MP().chips || []).length, xp = Object.assign({}, st.xp); xp.log = (xp.log || 0) + 5;
+    this.upd({ chips, xp, coins: (st.coins || 0) + 2 }); this.avisar('💎 ' + (((quien ? st.b : st.a) || {}).name || (quien ? 'J2' : 'J1')) + ' encontró un chip secreto (' + n + ' de ' + T + ') · +5 XP' + (n === T ? ' · ¡Los encontraron todos!' : '')); }
+  cofre(c) { const st = this.state.st; if (!st || this.state.doc || (st.cofres || {})[c.id]) return; const cofres = Object.assign({}, st.cofres, { [c.id]: 1 }), xp = Object.assign({}, st.xp); xp.log = (xp.log || 0) + 20;
+    this.upd({ cofres, xp, coins: (st.coins || 0) + 10 }); this.avisar('🧰 ¡' + c.n + ' abierto en equipo! +20 XP · +10 monedas'); }
+  nivelProf(fam, st) { st = st || this.state.st || {}; const v = (st.prof || {})[fam]; if (v) return v; const c = Math.max((((st.a || {}).car || {}).prof || {})[fam] || 0, (((st.b || {}).car || {}).prof || {})[fam] || 0); return c || (window.MPX ? window.MPX.INICIO[st.curso] || 1 : 1); }
+  semFam() { return window.MPX ? window.MPX.FAM[((D().semana() % 12) + 12) % 12][0] : ''; }
+  resProf(fam, ok, salto, seg) { const st = this.state.st; if (!st || this.state.doc) return; const L0 = this.nivelProf(fam), L1 = window.MPX.siguiente(L0, salto), prof = Object.assign({}, st.prof, { [fam]: L1 }), rec = Object.assign({}, st.rec), F = window.MPX.FAM.find(f => f[0] === fam);
+    if (L1 > (rec[fam] || 0)) rec[fam] = L1; const ch = { prof, rec };
+    if (ok) { const xp = Object.assign({}, st.xp), rama = F[3]; xp[rama] = (xp[rama] || 0) + (6 + Math.round(L0 / 3)) * (fam === this.semFam() ? 2 : 1); ch.xp = xp; if (fam === this.semFam()) ch.semanaOk = Object.assign({}, st.semanaOk, { ['s' + D().semana()]: 1 }); ch.coins = (st.coins || 0) + 1 + Math.floor(L0 / 10); ch.racha = (st.racha || 0) + 1; ch.profOk = (st.profOk || 0) + 1; }
+    this.upd(ch, () => this.guardar && this.guardar()); }
+  avisar(t) { this.setState({ toast: t }); clearTimeout(this._tt); this._tt = setTimeout(() => this.setState({ toast: '' }), 3200); }
+  hoy() { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  // ---------- login ----------
+  crear() { const f = this.state.f; if (f.a.trim().length < 5 || f.b.trim().length < 5) return this.setState({ msg: 'Escriban el nombre y apellido de los DOS jugadores.' }); if (!this.maq({ curso: f.curso }).length) return this.setState({ msg: 'Todavía se están cargando los retos. Esperen 2 segundos e inténtenlo otra vez.' });
+    const nom = s => s.trim().split(/\s+/)[0].slice(0, 10);
+    const st = { id: codigo(), curso: f.curso, par: f.par, pc: f.pc, a: { full: f.a.trim(), name: nom(f.a), color: '#2f7bff', acc: 'nada' }, b: { full: f.b.trim(), name: nom(f.b), color: '#ff6b9a', acc: 'nada' }, m: {}, xp: {}, racha: 0, rachaMax: 0, visit: {}, otras: {}, dias: {}, t0: Date.now(), guia: 0 };
+    this.setState({ msg: '' }); this.upd(st); this.setState({ st, vista: 'avatar' }, () => this.cargarCarnets()); }
+  async continuar() { const c = String(this.state.f.cod || '').trim().toUpperCase().replace(/^MP(?=[A-Z0-9]{5}$)/, 'MP-'); if (!c) return this.setState({ msg: 'Escriban su código.' });
+    let st = null; try { const all = JSON.parse(localStorage.getItem(ALL) || '{}'); st = all[c] || null; } catch (e) {}
+    if (!st && URL_()) { this.setState({ cargando: true }); try { const r = await this.getJ('id=' + encodeURIComponent(c)); if (r && r.datos) st = JSON.parse(r.datos); } catch (e) {} this.setState({ cargando: false }); }
+    if (!st) return this.setState({ msg: 'No encontramos el código ' + c + '. Revisen que esté bien escrito' + (URL_() ? '.' : ' (modo demo: solo funciona en esta misma computadora).') });
+    this.setState({ msg: '' }); this.upd(st); this.setState({ vista: 'juego' }); }
+  docente() { const f = this.state.f; if (f.clave !== String(CFG().clave || '1234')) return this.setState({ msg: 'Clave incorrecta.' });
+    const st = { id: 'DOCENTE', curso: f.curso, par: '', a: { full: 'Docente', name: 'Docente', color: '#a66bff', acc: 'corona' }, b: { full: 'Ayudante', name: 'Ayudante', color: '#f2c21b', acc: 'casco' }, m: {}, xp: {}, visit: {}, otras: {}, dias: {} };
+    this.setState({ doc: true, st, vista: 'juego', msg: '' }); }
+  salir() { if (!window.confirm('¿Salir? Su avance está guardado con el código ' + ((this.state.st || {}).id || '') + '.')) return; try { localStorage.removeItem(KEY); } catch (e) {} if (this.eng) { this.eng.destroy(); this.eng = null; } this.setState({ st: null, vista: 'login', ov: null, doc: false }); }
+  // ---------- motor ----------
+  montar(el) { const st = this.state.st; this.eng = window.MUNDO.crear(el, { mapa: MP(), avatars: [st.a, st.b], onEnter: id => this.entrar(id), onZone: z => this.zona(z), onHint: h => { const v = h === 'falta'; if (v !== this.state.hint) this.setState({ hint: v }); }, onChip: (k, quien) => this.chip(k, quien), onCofre: c => this.cofre(c) }); this.eng.setExplora(st.chips, st.cofres); this.eng.setMouse(st.mouse || 0);
+    const A = MP().aulas.find(a => a.curso === st.curso); if (st.pos) this.eng.teleport(st.pos[0], st.pos[1]); else if (!st.guia && !Object.keys(st.visit || {}).length) this.eng.teleport(MP().inicio[0], MP().inicio[1]); else if (A) this.eng.teleport(A.spawn ? A.spawn[0] : A.x + A.w + 2.5, A.spawn ? A.spawn[1] : A.z + A.d / 2); this.sync(true); }
+  zona(z) { const st = this.state.st; if (!st) return; this.setState({ zona: z }); if (this.state.doc) return; const ch = {}; if (!(st.visit || {})[z]) ch.visit = Object.assign({}, st.visit, { [z]: 1 }); const A = MP().aulas.find(a => a.id === z); if (A && A.curso !== st.curso && !(st.otras || {})[A.curso]) ch.otras = Object.assign({}, st.otras, { [A.curso]: 1 }); if (A && A.curso === st.curso && !st.guia) ch.guia = 1; ch.zona = z; const p = this.eng && this.eng.pos(); if (p) ch.pos = [(p[0].x + p[1].x) / 2, (p[0].z + p[1].z) / 2]; const antes = this.insignias(st).length; this.upd(ch, () => { if (this.insignias(this.state.st).length > antes) { this.son(true); this.avisar('🏅 ¡Insignia nueva desbloqueada!'); } }); }
+  estaciones() { const st = this.state.st; if (!st) return []; const E = this.est(st), doc = this.state.doc, guiaHechas = E.slice(0, D().GUIA).filter(e => this.hecha(e)).length, abierto = doc || guiaHechas >= D().GUIA, sig = E.find(e => !this.hecha(e)), cer = this.state.cfg.cerradas || {};
+    const out = E.map((e, i) => { const ok = this.hecha(e); let estado = ok ? 'ok' : 'open'; if (!ok && !abierto) estado = (sig && sig.id === e.id && st.guia) ? 'next' : 'lock'; else if (!ok && sig && sig.id === e.id) estado = 'next'; if (!ok && cer[e.lugar]) estado = 'lock'; return { id: e.id, x: e.x, z: e.z, estado, icon: e.icon, label: e.label }; });
+    if (window.MPX) window.MPX.FAM.forEach((f, i) => { const pt = (MP().profundos || [])[i]; if (!pt) return; const lv = this.nivelProf(f[0], st); out.push({ id: 'DEEP_' + f[0], x: pt[0], z: pt[1], estado: abierto ? 'open' : 'lock', icon: f[1], label: f[2] + ' · Nv ' + lv }); });
+    MP().aulas.forEach(a => out.push({ id: 'HUB_' + a.curso, x: a.x + a.w / 2, z: a.z + 1.6, estado: 'open', icon: '📋', label: 'Tablero ' + a.n }));
+    return out; }
+  sync(force) { const e = this.eng, s = this.state; if (!e || !s.st) return; e.setMouse(s.st.mouse || 0); const key = JSON.stringify([s.st.m, s.st.guia, s.cfg.cerradas, s.ov, s.cfg.bc, s.st.a, s.st.b]); if (!force && key === this._sk) return; this._sk = key;
+    e.setStations(this.estaciones()); e.setAvatars([s.st.a, s.st.b]); e.setCerradas(this.state.doc ? {} : s.cfg.cerradas || {}); e.pause(!!s.ov || (!!s.cfg.bc && !s.doc)); e.setTarget(this.mision().target || null); }
+  mision() { const st = this.state.st; if (!st) return {}; const E = this.est(st), A = MP().aulas.find(a => a.curso === st.curso), sig = E.find(e => !this.hecha(e)), gh = E.slice(0, D().GUIA).filter(e => this.hecha(e)).length;
+    if (this.state.doc) return { ic: '🧑‍🏫', tag: 'MODO DOCENTE', t: 'Todo está abierto. Usen el Panel docente para el monitor, mensajes y notas.' };
+    if (!st.guia) return { ic: '🏫', tag: 'CAMINO GUIADO · INICIO', t: 'Caminen juntos hasta su base: ' + (A ? A.n : 'su aula') + ', en el pasillo de aulas.', target: A ? { x: A.x + A.w / 2, z: A.z + A.d / 2 } : null };
+    if (!sig) return { ic: '🏆', tag: '¡CURSO COMPLETO!', t: 'Nota 10. Visiten otras aulas, mejoren su racha y sus medallas.' };
+    if (gh < D().GUIA) return { ic: sig.icon || '★', tag: 'CAMINO GUIADO · RETO ' + (gh + 1) + ' DE ' + D().GUIA, t: sig.label + ' → ' + (D().NLUGAR[sig.lugar] || sig.lugar) + '. Sigan la flecha amarilla.', target: { x: sig.x, z: sig.z } };
+    const falta = E.filter(e => !this.hecha(e)).length; return { ic: '🗺️', tag: 'MUNDO ABIERTO · FALTAN ' + falta, t: 'Elijan cualquier reto (anillos celestes). Sugerido: ' + sig.label + ' en ' + (D().NLUGAR[sig.lugar] || sig.lugar) + '.', target: { x: sig.x, z: sig.z } }; }
+  entrar(id) { if (id.startsWith('DEEP_')) { this.setState({ ov: 'prof', fam: id.slice(5), k: this.state.k + 1 }); if (!this.state.doc && this.state.st) this.upd({ mouse: (this.state.st.mouse || 0) ? 0 : 1 }); return; } if (id.startsWith('HUB_')) { this.cargarRank(); return this.setState({ ov: 'rank', rkF: 'c:' + id.slice(4) }); } const E = this.est().find(e => e.id === id); if (!E) return; const q = E.ids.find(x => !this.m(x).ok) || E.ids[E.ids.length - 1]; this._t0 = Date.now(); this.setState({ ov: 'reto', cur: q, ok: false, k: this.state.k + 1 }); if (!this.state.doc && this.state.st) this.upd({ mouse: (this.state.st.mouse || 0) ? 0 : 1 }); }
+  rondas(id) { const st = this.state.st || {}; if (st.curso === '9no') return ['Mando', 'Garaje', 'Carrera'].includes(id) ? 2 : 1; if (st.curso === '10mo') return /^M\d/.test(id) ? 2 : 1; return 1; }
+  completar(id, pts) { const st = this.state.st, m = this.m(id), E = this.est().find(e => e.ids.includes(id)), rama = E ? E.rama : 'log', antes = this.insignias(st).length, nvA = D().nivel(this.xpTot(st));
+    const seg = Math.round((Date.now() - (this._t0 || Date.now())) / 1000), med = seg < 90 ? '🥇' : seg < 180 ? '🥈' : '🥉', gana = Math.round(100 * pts) + (m.err ? 0 : 20) + ({ '🥇': 15, '🥈': 8, '🥉': 3 }[med]);
+    const mm = Object.assign({}, st.m || {}); mm[id] = Object.assign({}, m, { ok: true, pts: r2(pts), med, seg }); const racha = m.err ? 0 : (st.racha || 0) + 1;
+    this.upd({ m: mm, xp: Object.assign({}, st.xp || {}, { [rama]: ((st.xp || {})[rama] || 0) + gana }), racha, rachaMax: Math.max(st.rachaMax || 0, racha), dias: Object.assign({}, st.dias || {}, { [this.hoy()]: 1 }) }, () => {
+      const S = this.state.st, nuevas = this.insignias(S).length - antes, nvB = D().nivel(this.xpTot(S)); this.son(true);
+      this.avisar('+' + gana + ' XP ' + D().RAMAS[rama][1] + (nvB > nvA ? ' · ¡SUBIERON A NIVEL ' + nvB + '!' : '') + (nuevas > 0 ? ' · 🏅 insignia nueva' : '')); });
+    this.setState({ ok: true }); }
+  onTry(id, ok) { const s = this.state; if (s.doc) { if (ok) this.setState({ ok: true }); return; } const m = this.m(id); if (m.ok) { if (ok) this.setState({ ok: true }); return; }
+    if (!ok) { this.son(false); const mm = Object.assign({}, s.st.m || {}); mm[id] = Object.assign({}, m, { err: (m.err || 0) + 1 }); return this.upd({ m: mm, racha: 0 }); }
+    const RN = this.rondas(id), rr = m.r || 1; if (rr < RN) { const mm = Object.assign({}, s.st.m || {}); mm[id] = Object.assign({}, m, { r: rr + 1 }); this.upd({ m: mm }); this.avisar('✅ Ronda ' + rr + ' de ' + RN + ' lista. ¡Ahora una nueva!'); return setTimeout(() => this.setState({ k: this.state.k + 1 }), 1200); }
+    const pts = this.apoyo() ? 1 : !m.err ? 1 : m.err <= 2 ? 0.85 : 0.7; this.completar(id, pts); }
+  // ---------- docente ----------
+  csv() { const H = ['Codigo', 'Curso', 'Paralelo', 'PC', 'Jugador A', 'Jugador B', 'Nivel', 'XP', 'Nota', 'Retos', 'Racha', 'Insignias']; const rows = this.filtrar(this.state.rk, 'curso').map(r => [r.id, r.curso, r.par, r.pc, r.a, r.b, r.nivel, r.xp, String(r.nota).replace('.', ','), r.ok + '/' + r.total, r.racha, r.ins]);
+    const txt = '\ufeff' + [H].concat(rows).map(r => r.map(x => '"' + String(x == null ? '' : x).replace(/"/g, '""') + '"').join(';')).join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/csv' })); a.download = 'Notas Mundo Providencia ' + ((this.state.st || {}).curso || '') + '.csv'; document.body.appendChild(a); a.click(); a.remove(); }
+  filtrar(L, f) { const st = this.state.st || {}; f = f || this.state.rkF; let o = (L || []).slice(); if (f === 'curso') o = o.filter(r => r.curso === st.curso); else if (f === 'par') o = o.filter(r => r.curso === st.curso && r.par === st.par); else if (f.startsWith('c:')) o = o.filter(r => r.curso === f.slice(2)); return o.sort((a, b) => (b.xp || 0) - (a.xp || 0) || (b.nota || 0) - (a.nota || 0)); }
+  renderVals() {
+    const s = this.state, f = s.f, st = s.st, Dd = D(), set = k => e => this.setState({ f: Object.assign({}, this.state.f, { [k]: e.target.value }), msg: '' });
+    const par = (CFG().paralelos || (Dd && Dd.PAR) || {})[f.curso] || ['A'];
+    const out = { vLogin: s.vista === 'login', vAvatar: s.vista === 'avatar' && !!st, vJuego: s.vista === 'juego' && !!st, cargando: s.cargando, msg: s.msg, msgVis: !!s.msg, f, setA: set('a'), setB: set('b'), setPc: set('pc'), setCod: set('cod'), setClave: set('clave'),
+      tabs: [['nueva', '🚀 Nueva pareja'], ['cont', '↩ Continuar'], ['doc', '🧑‍🏫 Docente']].map(([k, n]) => ({ n, bg: s.tab === k ? '#38d6ff' : 'transparent', fg: s.tab === k ? '#06121f' : '#b9c7e6', go: () => this.setState({ tab: k, msg: '' }) })), tNueva: s.tab === 'nueva', tCont: s.tab === 'cont', tDoc: s.tab === 'doc',
+      cursos: (Dd ? Dd.CURSOS : []).map(([k, n, ic]) => ({ n, ic, bd: f.curso === k ? '#f2c21b' : '#34466e', bg: f.curso === k ? 'rgba(242,196,27,.16)' : '#0b1630', go: () => this.setState({ f: Object.assign({}, this.state.f, { curso: k, par: ((CFG().paralelos || Dd.PAR)[k] || ['A'])[0] }) }) })),
+      pars: par.map(p => ({ n: p, bd: f.par === p ? '#f2c21b' : '#34466e', bg: f.par === p ? 'rgba(242,196,27,.16)' : '#0b1630', go: () => this.setState({ f: Object.assign({}, this.state.f, { par: p }) }) })),
+      crear: () => this.crear(), continuar: () => this.continuar(), docente: () => this.docente(), modoTxt: URL_() ? 'Conectado a la hoja del docente.' : 'MODO DEMO: el avance queda solo en esta computadora (falta la URL en config.js).',
+      esDoc: s.doc, salir: () => this.salir(), cvRef: this.cvRef, cvBox: this.cvBox, hint: s.hint, toast: s.toast, toastVis: !!s.toast, bc: s.cfg.bc || '', bcVis: !!s.cfg.bc && !s.doc && s.vista === 'juego',
+      cerrarOv: () => this.setState({ ov: null }), abrirPerfil: () => this.setState({ ov: 'perfil' }), abrirRank: () => { this.cargarRank(); this.setState({ ov: 'rank', rkF: 'curso' }); }, abrirDoc: () => { this.cargarRank(); this.setState({ ov: 'doc' }); },
+      avs: [], hud: {}, mision: {}, zonaN: '', vReto: false, vPanel: false, reto: {}, retoEl: null, pn: {}, pf: {}, rk: {}, dc: {}, entrar: () => {} };
+    if (!st || !Dd) return out;
+    const xpT = this.xpTot(st), nv = Dd.nivel(xpT), lo = Dd.xpNivel(nv), hi = Dd.xpNivel(nv + 1), insL = this.insignias(st), sts = this.stats(st);
+    out.avs = [['a', 'JUGADOR 1 · W A S D'], ['b', 'JUGADOR 2 · FLECHAS']].map(([k, tag]) => { const v = st[k], nvI = this.indiv(k, st).nivel, up = ch => this.upd({ [k]: Object.assign({}, this.state.st[k], ch) });
+      return { tag: tag + ' · NIVEL ' + nvI, full: v.full, name: v.name, color: v.color, accIc: v.acc === 'nada' ? '🙂' : (Dd.ACC.find(a => a[0] === v.acc) || Dd.ACC[0])[1], setName: e => up({ name: e.target.value.slice(0, 10) }),
+        cols: Dd.COLORES.map(c => ({ c, bd: v.color === c ? '#fff' : 'transparent', go: () => up({ color: c }) })),
+        accs: Dd.ACC.map(([id, ic, lv]) => { const ok = nvI >= lv; return { ic, lv: ok ? '' : 'Nv ' + lv, tip: ok ? '' : 'Se desbloquea en el nivel ' + lv, op: ok ? 1 : 0.35, bd: v.acc === id ? '#f2c21b' : '#34466e', bg: v.acc === id ? 'rgba(242,196,27,.16)' : '#0b1630', go: () => ok ? up({ acc: id }) : this.avisar('🔒 Ese accesorio se desbloquea en el nivel ' + lv) }; }) }; });
+    out.entrar = () => this.setState({ vista: 'juego' });
+    out.hud = { niv: nv, nombres: st.a.name + ' & ' + st.b.name, sub: Dd.titulo(nv) + ' · ' + ((Dd.CURSOS.find(c => c[0] === st.curso) || [])[1] || st.curso) + ' ' + (st.par || '') + ' · ' + xpT + ' XP', xpW: Math.max(3, Math.min(100, (xpT - lo) / Math.max(1, hi - lo) * 100)) + '%', nota: s.doc ? '—' : fmt(this.nota(st)), ok: sts.ok + '/' + this.maq(st).length, racha: st.racha || 0, ins: insL.length + '/' + Dd.INSIGNIAS.length, cod: st.id };
+    out.mision = this.mision(); const Z = s.zona, zz = (MP().edif.concat(MP().aulas, MP().abiertas).find(e => e.id === Z) || {}).n; out.zonaN = zz || 'Exterior';
+    if (s.ov === 'prof' && s.fam && window.MPX) { const F = window.MPX.FAM.find(f => f[0] === s.fam), X = window.MPX.make(React), RM = Dd.RAMAS[F[3]] || Dd.RAMAS.log, MI = st.mouse || 0, nA = (st.a || {}).name || 'J1', nB = (st.b || {}).name || 'J2', lv = this.nivelProf(s.fam);
+      out.vReto = true; out.reto = { mouseTxt: '🖱 Mouse: ' + (MI ? nB : nA) + ' · 🗣 ' + (MI ? nA : nB) + ' lee y dicta', ic: F[1], n: F[2], tag: (s.fam === this.semFam() ? '📆 RETO DE LA SEMANA · XP DOBLE · ' : '') + 'RETO PROFUNDO · ' + RM[1] + ' ' + RM[0].toUpperCase(), rc: RM[2], prog: 'Nivel ' + lv + ' / 60 · récord ' + ((st.rec || {})[s.fam] || lv), okVis: false, okTxt: '', sig: () => {}, sigT: '' };
+      out.retoEl = React.createElement(X.Escalera, { key: 'pf' + s.fam + '_' + s.k, fam: s.fam, nivel: lv, seed: st.id || 'demo', nA, nB, onResult: (ok, salto, seg) => this.resProf(s.fam, ok, salto, seg) }); }
+    if (s.ov === 'reto' && s.cur) { const L = this.maq(st), Q = L.find(q => q[0] === s.cur), C = this.J(), x = this.m(s.cur), E = this.est().find(e => e.ids.includes(s.cur)) || {}, rama = Dd.RAMAS[E.rama] || Dd.RAMAS.log, RN = this.rondas(s.cur);
+      out.vReto = !!Q; if (Q) { const nxt = E.ids && E.ids.find(id => !this.m(id).ok);
+        const MI = (st && st.mouse) || 0, nA = ((st && st.a) || {}).name || 'J1', nB = ((st && st.b) || {}).name || 'J2';
+      out.reto = { mouseTxt: '🖱 Mouse: ' + (MI ? nB : nA) + ' · 🗣 ' + (MI ? nA : nB) + ' lee y dicta', ic: Q[2], n: Q[1], tag: rama[1] + ' ' + rama[0].toUpperCase() + ' · ' + (Dd.NLUGAR[E.lugar] || ''), rc: rama[2], prog: (RN > 1 ? 'Ronda ' + (x.r || 1) + ' de ' + RN + ' · ' : '') + (x.err ? x.err + ' error' + (x.err > 1 ? 'es' : '') : 'sin errores'), okVis: s.ok, okTxt: '¡Reto superado!',
+          sigT: nxt && nxt !== s.cur ? 'Siguiente nivel ➜' : '🗺 Volver al colegio', sig: () => { if (nxt && nxt !== s.cur) { this._t0 = Date.now(); this.setState({ cur: nxt, ok: false, k: this.state.k + 1 }); } else this.setState({ ov: null }); } };
+        out.retoEl = C && C[Q[0]] ? React.createElement(EB, { key: 'eb' + Q[0] + s.k, retry: () => this.setState({ k: this.state.k + 1 }) }, React.createElement(C[Q[0]], { key: Q[0] + s.k + '_' + (x.r || 1), seed: st.id + Q[0] + ((x.r || 1) > 1 ? 'r' + x.r : '') + 'k' + s.k, apoyo: this.apoyo(), doc: s.doc, labs: st.lab || {}, onLab: sec => { const S = this.state.st; if (!S || this.state.doc || (S.lab || {})[sec]) return; this.upd({ lab: Object.assign({}, S.lab || {}, { [sec]: 1 }) }); }, onTry: ok => this.onTry(Q[0], ok), onScore: f2 => { if (this.state.doc) return this.setState({ ok: true }); if (!this.m(Q[0]).ok) this.completar(Q[0], Math.max(0.6, Math.min(1, f2 || 1))); }, onBonus: () => {}, onPred: () => {}, reg: () => {} })) : React.createElement('div', { style: { padding: 30, fontWeight: 800 } }, 'Cargando el reto…'); } }
+    if (s.ov && s.ov !== 'reto' && s.ov !== 'prof') { out.vPanel = true; const P = { perfil: ['🧑‍🚀', 'PERSONAJE · ' + Dd.titulo(nv).toUpperCase() + ' NIVEL ' + nv, st.a.name + ' & ' + st.b.name], rank: ['🏆', 'RANKING EN VIVO', 'Los mejores del colegio'], doc: ['🧑‍🏫', 'PANEL DOCENTE · ' + st.curso, 'Monitor, control y notas'] }[s.ov] || ['', '', ''];
+      out.pn = { ic: P[0], tag: P[1], t: P[2], perfil: s.ov === 'perfil', rank: s.ov === 'rank', doc: s.ov === 'doc' };
+      if (s.ov === 'perfil') { const SF = window.MPX ? window.MPX.FAM.find(f => f[0] === this.semFam()) : null; out.pf = { semTxt: SF ? 'Reto de la semana: ' + SF[1] + ' ' + SF[2] + ' · cada acierto da XP DOBLE y la insignia 📆' : '', semGo: () => SF && this.setState({ ov: 'prof', fam: SF[0], k: this.state.k + 1 }),
+        carnets: ['a', 'b'].map(k => { const p = st[k], I = this.indiv(k, st), pet = Dd.TIENDA.find(t => t[0] === p.pet); return { n: p.full, color: p.color, ic: pet ? pet[1] : '🙂', nv: 'NIVEL ' + I.nivel + ' · ' + Dd.titulo(I.nivel).toUpperCase(), xp: I.xp + ' XP en total · ' + I.pares + (I.pares > 1 ? ' parejas' : ' pareja') + ' en el año', coins: '🪙 ' + I.coins, prof: 'Mejor reto profundo: Nv ' + I.profMax,
+          tienda: Dd.TIENDA.map(([id, ic, n, pr, tipo]) => { const tiene = !!I.items[id], eq = (tipo === 'pet' ? p.pet : tipo === 'fx' ? p.fx : p.acc) === id; return { ic, n, est: eq ? '✓ Puesto' : tiene ? 'Usar' : '🪙 ' + pr, bd: eq ? '#2ee86d' : tiene ? '#38d6ff' : I.coins >= pr ? '#f2c21b' : '#5b6478', op: tiene || I.coins >= pr ? 1 : 0.55, go: () => this.tienda(k, id) }; }) }; }), prof: window.MPX ? window.MPX.FAM.map(f => { const lv = this.nivelProf(f[0], st); return { ic: f[1], n: f[2], lv, w: (lv / 60 * 100) + '%', go: () => this.setState({ ov: 'prof', fam: f[0], k: this.state.k + 1 }) }; }) : [], ramas: Object.keys(Dd.RAMAS).map(k => { const v = (st.xp || {})[k] || 0, n = Dd.nivel(v), a = Dd.xpNivel(n), b = Dd.xpNivel(n + 1); return { n: Dd.RAMAS[k][0], ic: Dd.RAMAS[k][1], c: Dd.RAMAS[k][2], nv: n, w: Math.max(2, (v - a) / (b - a) * 100) + '%', xp: v + ' XP · faltan ' + (b - v) + ' para Nv ' + (n + 1) }; }),
+        nIns: insL.length + ' de ' + Dd.INSIGNIAS.length, ins: Dd.INSIGNIAS.map(i => { const on = insL.includes(i[0]); return { ic: i[1], n: i[2], op: on ? 1 : 0.4, fl: on ? 'none' : 'grayscale(1)', bg: on ? 'rgba(166,107,255,.16)' : '#0a1226', bd: on ? '#a66bff' : '#1f2d52' }; }),
+        okTxt: sts.ok + ' de ' + this.maq(st).length, retos: this.maq(st).map(q => { const y = (st.m || {})[q[0]] || {}; return { e: y.ok ? (y.med || '✅') : y.err ? '⏳' : '⬜', n: q[1], l: y.ok ? Math.round((y.pts || 0) * 100) + '%' : '' }; }) }; }
+      if (s.ov === 'rank') { const fil = [['par', 'Mi paralelo'], ['curso', 'Mi curso'], ['todos', 'Todo el colegio'], ['ind', '👤 Estudiantes'], ['rec', '🏆 Récords']].concat(Dd.CURSOS.map(c => ['c:' + c[0], c[2] + ' ' + c[1]]));
+        const L = this.filtrar(s.rk).slice(0, 30); out.rk = { filtros: fil.map(([k, n]) => ({ n, bd: s.rkF === k ? '#f2c21b' : '#34466e', bg: s.rkF === k ? 'rgba(242,196,27,.16)' : 'transparent', go: () => { this.cargarRank(); this.setState({ rkF: k }); } })), vacio: !L.length,
+          filas: L.map((r, i) => ({ pos: ['🥇', '🥈', '🥉'][i] || (i + 1), n: String(r.a || '').split(' ')[0] + ' & ' + String(r.b || '').split(' ')[0], sub: r.curso + ' ' + (r.par || '') + ' · Nivel ' + r.nivel + ' · ' + r.ok + '/' + r.total + ' retos · 🔥 ' + (r.racha || 0), xp: r.xp + ' XP', ins: '🏅 ' + r.ins, bg: r.id === st.id ? 'rgba(56,214,255,.14)' : '#0a1226', bd: r.id === st.id ? '#38d6ff' : '#1f2d52' })) };
+        if (s.rkF === 'ind') { const me = ['a', 'b'].map(k => this.ck(st[k], st)), I = (s.rkInd || []).filter(x => x.nombre).sort((a, b) => (b.xp || 0) - (a.xp || 0)).slice(0, 30); out.rk.vacio = !I.length;
+          out.rk.filas = I.map((x, i) => { const yo = me.includes(D().claveAlumno(x.nombre, x.curso, x.par)); return { pos: ['🥇', '🥈', '🥉'][i] || (i + 1), n: x.nombre, sub: x.curso + ' ' + (x.par || '') + ' · Nivel ' + (x.nivel || 1) + ' · mejor reto profundo Nv ' + (x.profMax || 0), xp: (x.xp || 0) + ' XP', ins: '🏅 ' + (x.ins || 0), bg: yo ? 'rgba(56,214,255,.14)' : '#0a1226', bd: yo ? '#38d6ff' : '#1f2d52' }; }); }
+        if (s.rkF === 'rec' && window.MPX) { const sf = this.semFam(); out.rk.vacio = false; out.rk.filas = window.MPX.FAM.map(F => { let best = null; (s.rk || []).forEach(x => { let p = {}; try { p = typeof x.prof === 'string' ? JSON.parse(x.prof || '{}') : (x.prof || {}); } catch (e) {} const v = p[F[0]] || 0; if (v && (!best || v > best.v)) best = { v, x }; });
+          return { pos: F[1], n: F[2], sub: best ? 'Récord de ' + String(best.x.a || '').split(' ')[0] + ' & ' + String(best.x.b || '').split(' ')[0] + ' · ' + best.x.curso + ' ' + (best.x.par || '') : 'Sin récord todavía: ¡sean los primeros!', xp: best ? 'Nv ' + best.v : '—', ins: F[0] === sf ? '📆 de la semana' : '', bg: best && best.x.id === st.id ? 'rgba(56,214,255,.14)' : '#0a1226', bd: F[0] === sf ? '#f2c21b' : '#1f2d52' }; }); } }
+      if (s.ov === 'doc') { const cer = s.cfg.cerradas || {}, ap = s.cfg.apoyo || {}, L = this.filtrar(s.rk, 'curso');
+        out.dc = { bc: s.bcIn, setBc: e => this.setState({ bcIn: e.target.value }), enviar: () => this.ponerCfg({ bc: (s.bcIn || 'Atención al frente').trim() }), liberar: () => this.ponerCfg({ bc: '' }), estado: s.cfg.bc ? 'Pantallas pausadas: «' + s.cfg.bc + '»' : 'Las parejas están jugando.' + (URL_() ? ' (tarda hasta 8 s en llegar)' : ' (demo: solo esta computadora)'),
+          lugares: Object.keys(Dd.NLUGAR).filter(k => k !== 'aulas').map(k => ({ n: (cer[k] ? '🔒 ' : '🔓 ') + Dd.NLUGAR[k], bd: cer[k] ? '#ff6b9a' : '#2ee86d', bg: cer[k] ? 'rgba(255,107,154,.16)' : 'transparent', go: () => this.ponerCfg({ cerradas: Object.assign({}, cer, { [k]: !cer[k] }) }) })),
+          nTxt: L.length + ' pareja' + (L.length === 1 ? '' : 's') + ' de ' + st.curso, csv: () => this.csv(), refrescar: () => this.cargarRank(),
+          filas: L.map(r => ({ n: (r.a || '') + ' & ' + (r.b || ''), sub: r.id + ' · ' + r.curso + ' ' + (r.par || '') + ' · PC ' + (r.pc || '—'), donde: '📍 ' + ((MP().edif.concat(MP().aulas, MP().abiertas).find(e => e.id === r.zona) || {}).n || '—') + ' · ' + r.ok + '/' + r.total + ' · Nv ' + r.nivel, nota: fmt(r.nota || 0), apT: ap[r.id] ? '🤝 Apoyo ON' : 'Apoyo OFF', apBd: ap[r.id] ? '#2ee86d' : '#5b6478', apBg: ap[r.id] ? 'rgba(46,232,109,.16)' : 'transparent', apoyo: () => this.ponerCfg({ apoyo: Object.assign({}, ap, { [r.id]: !ap[r.id] }) }) })) }; } }
+    return out;
+  }
+}
+
+</script>
+</body>
+</html>
