@@ -25,6 +25,9 @@
 <script src="./metodo.js"></script>
 <script src="./laboratorio.js"></script>
 <script src="./razonamiento.js"></script>
+<script src="./espacial.js"></script>
+<script src="./razon-juegos.js"></script>
+<script src="./minijuegos.js"></script>
 <script src="./mundo-profundos.js"></script>
 </helmet>
 
@@ -113,6 +116,7 @@
 </div>
 <div style="position:absolute;right:12px;top:12px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:50%">
 <button onClick="{{ abrirPerfil }}" style="background:rgba(7,13,26,.86);border:1px solid #38d6ff;color:#fff;border-radius:12px;padding:9px 12px;font-weight:900;cursor:pointer;white-space:nowrap">🧑‍🚀 Personaje</button>
+<button onClick="{{ abrirMini }}" style="background:rgba(7,13,26,.86);border:1px solid #ff6b9a;color:#fff;border-radius:12px;padding:9px 12px;font-weight:900;cursor:pointer;white-space:nowrap">🎮 Minijuegos</button>
 <button onClick="{{ abrirRank }}" style="background:rgba(7,13,26,.86);border:1px solid #f2c21b;color:#fff;border-radius:12px;padding:9px 12px;font-weight:900;cursor:pointer;white-space:nowrap">🏆 Ranking</button>
 <sc-if value="{{ esDoc }}" hint-placeholder-val="{{ false }}"><button onClick="{{ abrirDoc }}" style="background:#a66bff;border:none;color:#fff;border-radius:12px;padding:9px 12px;font-weight:900;cursor:pointer;white-space:nowrap">🧑‍🏫 Panel docente</button></sc-if>
 <button onClick="{{ salir }}" style="background:rgba(7,13,26,.86);border:1px solid #5b6478;color:#b9c7e6;border-radius:12px;padding:9px 12px;font-weight:900;cursor:pointer;white-space:nowrap">Salir</button>
@@ -128,6 +132,7 @@
 <sc-if value="{{ bcVis }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;inset:0;background:rgba(7,13,26,.82);display:flex;align-items:center;justify-content:center;padding:20px;z-index:40"><div style="max-width:760px;background:#0c1630;border:3px solid #a66bff;border-radius:22px;padding:28px;text-align:center;display:flex;flex-direction:column;gap:12px;box-shadow:0 0 60px rgba(166,107,255,.4)"><div style="font-size:14px;letter-spacing:.2em;font-weight:900;color:#a66bff">🧑‍🏫 EL DOCENTE TOMÓ EL CONTROL</div><div style="font-size:clamp(24px,3.6vw,40px);font-weight:900;line-height:1.2">{{ bc }}</div><div style="font-size:15px;color:#b9c7e6">Miren al frente y escuchen. El juego sigue cuando el docente lo libere.</div></div></div></sc-if>
 </sc-if>
 
+<sc-if value="{{ vMini }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;inset:0;background:rgba(7,13,26,.96);z-index:40;overflow:auto;padding:18px">{{ miniEl }}</div></sc-if>
 <sc-if value="{{ vReto }}" hint-placeholder-val="{{ false }}">
 <div style="position:absolute;inset:0;background:rgba(7,13,26,.94);z-index:30;display:flex;flex-direction:column">
 <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid rgba(56,214,255,.3);background:#0a1428;flex-wrap:wrap">
@@ -318,7 +323,7 @@ class Component extends DCLogic {
       pars: par.map(p => ({ n: p, bd: f.par === p ? '#f2c21b' : '#34466e', bg: f.par === p ? 'rgba(242,196,27,.16)' : '#0b1630', go: () => this.setState({ f: Object.assign({}, this.state.f, { par: p }) }) })),
       crear: () => this.crear(), continuar: () => this.continuar(), docente: () => this.docente(), modoTxt: URL_() ? 'Conectado a la hoja del docente.' : 'MODO DEMO: el avance queda solo en esta computadora (falta la URL en config.js).',
       esDoc: s.doc, salir: () => this.salir(), cvRef: this.cvRef, cvBox: this.cvBox, hint: s.hint, toast: s.toast, toastVis: !!s.toast, bc: s.cfg.bc || '', bcVis: !!s.cfg.bc && !s.doc && s.vista === 'juego',
-      cerrarOv: () => this.setState({ ov: null }), abrirPerfil: () => this.setState({ ov: 'perfil' }), abrirRank: () => { this.cargarRank(); this.setState({ ov: 'rank', rkF: 'curso' }); }, abrirDoc: () => { this.cargarRank(); this.setState({ ov: 'doc' }); },
+      cerrarOv: () => this.setState({ ov: null }), abrirPerfil: () => this.setState({ ov: 'perfil' }), abrirMini: () => this.setState({ ov: 'mini' }), abrirRank: () => { this.cargarRank(); this.setState({ ov: 'rank', rkF: 'curso' }); }, abrirDoc: () => { this.cargarRank(); this.setState({ ov: 'doc' }); },
       avs: [], hud: {}, mision: {}, zonaN: '', vReto: false, vPanel: false, reto: {}, retoEl: null, pn: {}, pf: {}, rk: {}, dc: {}, entrar: () => {} };
     if (!st || !Dd) return out;
     const xpT = this.xpTot(st), nv = Dd.nivel(xpT), lo = Dd.xpNivel(nv), hi = Dd.xpNivel(nv + 1), insL = this.insignias(st), sts = this.stats(st);
@@ -329,6 +334,8 @@ class Component extends DCLogic {
     out.entrar = () => this.setState({ vista: 'juego' });
     out.hud = { niv: nv, nombres: st.a.name + ' & ' + st.b.name, sub: Dd.titulo(nv) + ' · ' + ((Dd.CURSOS.find(c => c[0] === st.curso) || [])[1] || st.curso) + ' ' + (st.par || '') + ' · ' + xpT + ' XP', xpW: Math.max(3, Math.min(100, (xpT - lo) / Math.max(1, hi - lo) * 100)) + '%', nota: s.doc ? '—' : fmt(this.nota(st)), ok: sts.ok + '/' + this.maq(st).length, racha: st.racha || 0, ins: insL.length + '/' + Dd.INSIGNIAS.length, cod: st.id };
     out.mision = this.mision(); const Z = s.zona, zz = (MP().edif.concat(MP().aulas, MP().abiertas).find(e => e.id === Z) || {}).n; out.zonaN = zz || 'Exterior';
+    if (s.ov === 'mini' && window.MINIJ && st) { if (!this._MJ) this._MJ = window.MINIJ.make(React); out.vMini = true; const co = s.doc ? 99 : (st.coins || 0);
+      out.miniEl = React.createElement(this._MJ, { nA: (st.a || {}).name || 'J1', nB: (st.b || {}).name || 'J2', coins: co, onClose: () => this.setState({ ov: null }), gastar: n => { if (this.state.doc) return true; const c = this.state.st.coins || 0; if (c < n) { this.avisar('Necesitan ' + n + ' monedas: resuelvan retos para ganarlas.'); return false; } this.upd({ coins: c - n }); return true; }, premiar: n => { if (!this.state.doc) this.upd({ coins: (this.state.st.coins || 0) + n }); } }); }
     if (s.ov === 'prof' && s.fam && window.MPX) { const F = window.MPX.FAM.find(f => f[0] === s.fam), X = window.MPX.make(React), RM = Dd.RAMAS[F[3]] || Dd.RAMAS.log, MI = st.mouse || 0, nA = (st.a || {}).name || 'J1', nB = (st.b || {}).name || 'J2', lv = this.nivelProf(s.fam);
       out.vReto = true; out.reto = { mouseTxt: '🖱 Mouse: ' + (MI ? nB : nA) + ' · 🗣 ' + (MI ? nA : nB) + ' lee y dicta', ic: F[1], n: F[2], tag: (s.fam === this.semFam() ? '📆 RETO DE LA SEMANA · XP DOBLE · ' : '') + 'RETO PROFUNDO · ' + RM[1] + ' ' + RM[0].toUpperCase(), rc: RM[2], prog: 'Nivel ' + lv + ' / 60 · récord ' + ((st.rec || {})[s.fam] || lv), okVis: false, okTxt: '', sig: () => {}, sigT: '' };
       out.retoEl = React.createElement(X.Escalera, { key: 'pf' + s.fam + '_' + s.k, fam: s.fam, nivel: lv, seed: st.id || 'demo', nA, nB, onResult: (ok, salto, seg) => this.resProf(s.fam, ok, salto, seg) }); }
@@ -338,7 +345,7 @@ class Component extends DCLogic {
       out.reto = { mouseTxt: '🖱 Mouse: ' + (MI ? nB : nA) + ' · 🗣 ' + (MI ? nA : nB) + ' lee y dicta', ic: Q[2], n: Q[1], tag: rama[1] + ' ' + rama[0].toUpperCase() + ' · ' + (Dd.NLUGAR[E.lugar] || ''), rc: rama[2], prog: (RN > 1 ? 'Ronda ' + (x.r || 1) + ' de ' + RN + ' · ' : '') + (x.err ? x.err + ' error' + (x.err > 1 ? 'es' : '') : 'sin errores'), okVis: s.ok, okTxt: '¡Reto superado!',
           sigT: nxt && nxt !== s.cur ? 'Siguiente nivel ➜' : '🗺 Volver al colegio', sig: () => { if (nxt && nxt !== s.cur) { this._t0 = Date.now(); this.setState({ cur: nxt, ok: false, k: this.state.k + 1 }); } else this.setState({ ov: null }); } };
         out.retoEl = C && C[Q[0]] ? React.createElement(EB, { key: 'eb' + Q[0] + s.k, retry: () => this.setState({ k: this.state.k + 1 }) }, React.createElement(C[Q[0]], { key: Q[0] + s.k + '_' + (x.r || 1), seed: st.id + Q[0] + ((x.r || 1) > 1 ? 'r' + x.r : '') + 'k' + s.k, apoyo: this.apoyo(), doc: s.doc, labs: st.lab || {}, onLab: sec => { const S = this.state.st; if (!S || this.state.doc || (S.lab || {})[sec]) return; this.upd({ lab: Object.assign({}, S.lab || {}, { [sec]: 1 }) }); }, onTry: ok => this.onTry(Q[0], ok), onScore: f2 => { if (this.state.doc) return this.setState({ ok: true }); if (!this.m(Q[0]).ok) this.completar(Q[0], Math.max(0.6, Math.min(1, f2 || 1))); }, onBonus: () => {}, onPred: () => {}, reg: () => {} })) : React.createElement('div', { style: { padding: 30, fontWeight: 800 } }, 'Cargando el reto…'); } }
-    if (s.ov && s.ov !== 'reto' && s.ov !== 'prof') { out.vPanel = true; const P = { perfil: ['🧑‍🚀', 'PERSONAJE · ' + Dd.titulo(nv).toUpperCase() + ' NIVEL ' + nv, st.a.name + ' & ' + st.b.name], rank: ['🏆', 'RANKING EN VIVO', 'Los mejores del colegio'], doc: ['🧑‍🏫', 'PANEL DOCENTE · ' + st.curso, 'Monitor, control y notas'] }[s.ov] || ['', '', ''];
+    if (s.ov && s.ov !== 'reto' && s.ov !== 'prof' && s.ov !== 'mini') { out.vPanel = true; const P = { perfil: ['🧑‍🚀', 'PERSONAJE · ' + Dd.titulo(nv).toUpperCase() + ' NIVEL ' + nv, st.a.name + ' & ' + st.b.name], rank: ['🏆', 'RANKING EN VIVO', 'Los mejores del colegio'], doc: ['🧑‍🏫', 'PANEL DOCENTE · ' + st.curso, 'Monitor, control y notas'] }[s.ov] || ['', '', ''];
       out.pn = { ic: P[0], tag: P[1], t: P[2], perfil: s.ov === 'perfil', rank: s.ov === 'rank', doc: s.ov === 'doc' };
       if (s.ov === 'perfil') { const SF = window.MPX ? window.MPX.FAM.find(f => f[0] === this.semFam()) : null; out.pf = { semTxt: SF ? 'Reto de la semana: ' + SF[1] + ' ' + SF[2] + ' · cada acierto da XP DOBLE y la insignia 📆' : '', semGo: () => SF && this.setState({ ov: 'prof', fam: SF[0], k: this.state.k + 1 }),
         carnets: ['a', 'b'].map(k => { const p = st[k], I = this.indiv(k, st), pet = Dd.TIENDA.find(t => t[0] === p.pet); return { n: p.full, color: p.color, ic: pet ? pet[1] : '🙂', nv: 'NIVEL ' + I.nivel + ' · ' + Dd.titulo(I.nivel).toUpperCase(), xp: I.xp + ' XP en total · ' + I.pares + (I.pares > 1 ? ' parejas' : ' pareja') + ' en el año', coins: '🪙 ' + I.coins, prof: 'Mejor reto profundo: Nv ' + I.profMax,
