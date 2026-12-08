@@ -72,16 +72,61 @@
         x.fillStyle = '#fff'; x.font = '900 18px system-ui'; x.fillText('🎯 ' + s.pts + '/' + s.meta + '   ❤ ' + Math.max(0, s.vidas) + '   ⏱ ' + Math.max(0, Math.ceil(s.tiempo)) + ' s   🪖 tiros a la cabeza: ' + s.cab, 16, 26); });
       return cv(ref);
     }
-    const JUEGOS = [['basquet', '🏀', 'Básquet 1 vs 1', 'Suelten la tecla en la zona verde. 5 tiros cada uno; la zona se achica.', 'J1: F · J2: ENTER', Basquet], ['penales', '⚽', 'Penales', 'Uno patea y el otro ataja, eligiendo en secreto izquierda, centro o derecha.', 'J1: A S D · J2: ← ↓ →', Penales], ['paint', '🎨', 'Paintball en equipo', 'Juntos contra los robots: 18 puntos antes de que se acaben las vidas. Tiro a la cabeza = 2 puntos (y rompe el casco).', 'J1: WASD + F · J2: flechas + ENTER', Paint]];
+    // ===== TENIS (pong) =====
+    function Tenis({ nA, nB, fin }) {
+      const S = useRef({ y: [190, 190], b: { x: 400, y: 225, vx: 300, vy: 140 }, pts: [0, 0], k: {}, fin: false, pausa: 1 });
+      useKeys((c, dn) => { S.current.k[c] = dn; });
+      const ref = useCanvas((x, dt) => { const s = S.current, k = s.k; if (s.fin) return;
+        const mv = (i, u, d) => { s.y[i] = Math.max(0, Math.min(450 - 80, s.y[i] + ((d ? 1 : 0) - (u ? 1 : 0)) * 360 * dt)); }; mv(0, k.KeyW, k.KeyS); mv(1, k.ArrowUp, k.ArrowDown);
+        if (s.pausa > 0) s.pausa -= dt; else { const b = s.b; b.x += b.vx * dt; b.y += b.vy * dt; if (b.y < 8 || b.y > 442) { b.vy *= -1; b.y = Math.max(8, Math.min(442, b.y)); }
+          [[0, 36], [1, 764]].forEach(([i, px]) => { const hit = i ? b.x > px - 8 && b.vx > 0 : b.x < px + 8 && b.vx < 0; if (hit && b.y > s.y[i] - 6 && b.y < s.y[i] + 86) { const rel = (b.y - (s.y[i] + 40)) / 40; b.vx = -b.vx * 1.06; b.vy = rel * 320; } });
+          if (b.x < -10 || b.x > 810) { s.pts[b.x < 0 ? 1 : 0]++; s.b = { x: 400, y: 225, vx: (b.x < 0 ? 1 : -1) * 300, vy: (Math.random() - 0.5) * 300 }; s.pausa = 0.8; if (Math.max(...s.pts) >= 7) { s.fin = true; fin(s.pts); } } }
+        x.fillStyle = '#0b1630'; x.fillRect(0, 0, 800, 450); x.strokeStyle = 'rgba(255,255,255,.25)'; x.setLineDash([10, 12]); x.beginPath(); x.moveTo(400, 0); x.lineTo(400, 450); x.stroke(); x.setLineDash([]);
+        x.fillStyle = '#2f7bff'; x.shadowColor = '#2f7bff'; x.shadowBlur = 18; x.fillRect(24, s.y[0], 12, 80); x.fillStyle = '#ff6b9a'; x.shadowColor = '#ff6b9a'; x.fillRect(764, s.y[1], 12, 80);
+        x.fillStyle = '#f2c21b'; x.shadowColor = '#f2c21b'; x.beginPath(); x.arc(s.b.x, s.b.y, 9, 0, 7); x.fill(); x.shadowBlur = 0;
+        x.fillStyle = '#fff'; x.font = '900 40px system-ui'; x.fillText(String(s.pts[0]), 340, 54); x.fillText(String(s.pts[1]), 440, 54); x.font = '800 14px system-ui'; x.fillText(nA, 60, 24); x.fillText(nB, 660, 24); });
+      return cv(ref);
+    }
+    // ===== MOTOS DE LUZ =====
+    function Motos({ nA, nB, fin }) {
+      const G = 10, W = 80, H = 45, S = useRef({ r: 0, pts: [0, 0], fin: false });
+      const ronda = () => { const s = S.current; s.m = [{ x: 15, y: 22, d: [1, 0], nd: [1, 0] }, { x: 64, y: 22, d: [-1, 0], nd: [-1, 0] }]; s.g = {}; s.acc = 0; s.msg = ''; s.esp = 1.2; };
+      if (!S.current.m) ronda();
+      useKeys((c, dn) => { if (!dn) return; const s = S.current, D1 = { KeyW: [0, -1], KeyS: [0, 1], KeyA: [-1, 0], KeyD: [1, 0] }[c], D2 = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[c];
+        [[0, D1], [1, D2]].forEach(([i, d]) => { if (d && !(d[0] === -s.m[i].d[0] && d[1] === -s.m[i].d[1])) s.m[i].nd = d; }); });
+      const ref = useCanvas((x, dt) => { const s = S.current; if (s.fin) return;
+        if (s.esp > 0) s.esp -= dt; else if (!s.msg) { s.acc += dt; while (s.acc > 0.075 && !s.msg) { s.acc -= 0.075; s.m.forEach(m => { m.d = m.nd; s.g[m.x + ',' + m.y] = m === s.m[0] ? 1 : 2; m.x += m.d[0]; m.y += m.d[1]; });
+          const muere = s.m.map(m => m.x < 0 || m.y < 0 || m.x >= W || m.y >= H || !!s.g[m.x + ',' + m.y]), mismo = s.m[0].x === s.m[1].x && s.m[0].y === s.m[1].y;
+          if (muere[0] || muere[1] || mismo) { if (mismo || (muere[0] && muere[1])) s.msg = 'Choque doble'; else { const gana = muere[0] ? 1 : 0; s.pts[gana]++; s.msg = 'Punto para ' + (gana ? nB : nA); } s.r++;
+            setTimeout(() => { if (s.r >= 5 || Math.max(...s.pts) >= 3) { s.fin = true; fin(s.pts); } else ronda(); }, 1200); } } }
+        x.fillStyle = '#070d1a'; x.fillRect(0, 0, 800, 450); x.strokeStyle = 'rgba(56,214,255,.06)'; for (let i = 0; i <= W; i++) { x.beginPath(); x.moveTo(i * G, 0); x.lineTo(i * G, 450); x.stroke(); } for (let j = 0; j <= H; j++) { x.beginPath(); x.moveTo(0, j * G); x.lineTo(800, j * G); x.stroke(); }
+        for (const k in s.g) { const [a, b] = k.split(',').map(Number); x.fillStyle = s.g[k] === 1 ? '#2f7bff' : '#ff6b9a'; x.fillRect(a * G + 1, b * G + 1, G - 2, G - 2); }
+        s.m.forEach((m, i) => { x.fillStyle = '#fff'; x.shadowColor = i ? '#ff6b9a' : '#2f7bff'; x.shadowBlur = 14; x.fillRect(m.x * G, m.y * G, G, G); x.shadowBlur = 0; });
+        x.fillStyle = '#fff'; x.font = '900 20px system-ui'; x.fillText(nA + ' ' + s.pts[0] + '  —  ' + s.pts[1] + ' ' + nB + '   · gana quien llegue a 3', 16, 28);
+        if (s.esp > 0) { x.font = '900 46px system-ui'; x.fillStyle = '#f2c21b'; x.fillText(String(Math.ceil(s.esp)), 388, 240); } if (s.msg) { x.font = '900 34px system-ui'; x.fillStyle = '#f2c21b'; x.fillText(s.msg, 250, 240); } });
+      return cv(ref);
+    }
+    // ===== REFLEJOS 1 vs 1 =====
+    function Reflejos({ nA, nB, fin }) {
+      const S = useRef({ r: 0, pts: [0, 0], est: 'esp', t: 1.5 + Math.random() * 2.5, msg: '', go: 0, fin: false });
+      useKeys((c, dn) => { if (!dn) return; const s = S.current, i = c === 'KeyF' ? 0 : c === 'Enter' ? 1 : -1; if (i < 0 || s.fin || s.est === 'res') return;
+        if (s.est === 'esp') { s.pts[1 - i]++; s.msg = (i ? nB : nA) + ' tocó antes: punto para ' + (i ? nA : nB); } else { s.pts[i]++; s.msg = (i ? nB : nA) + ' fue más rápido · ' + Math.round(performance.now() - s.go) + ' ms'; }
+        s.est = 'res'; s.r++; setTimeout(() => { if (s.r >= 7 || Math.max(...s.pts) >= 4) { s.fin = true; fin(s.pts); } else { s.est = 'esp'; s.t = 1.5 + Math.random() * 2.5; s.msg = ''; } }, 1300); });
+      const ref = useCanvas((x, dt) => { const s = S.current; if (s.est === 'esp') { s.t -= dt; if (s.t <= 0) { s.est = 'ya'; s.go = performance.now(); } }
+        const c = s.est === 'ya' ? '#2ee86d' : s.est === 'res' ? '#38d6ff' : '#c0392b'; x.fillStyle = '#0b1630'; x.fillRect(0, 0, 800, 450); x.fillStyle = c; x.shadowColor = c; x.shadowBlur = 40; x.beginPath(); x.arc(400, 235, 120, 0, 7); x.fill(); x.shadowBlur = 0;
+        x.fillStyle = '#fff'; x.font = '900 34px system-ui'; x.textAlign = 'center'; x.fillText(s.est === 'ya' ? '¡AHORA!' : s.est === 'esp' ? 'Esperen…' : '', 400, 247); x.font = '900 22px system-ui'; x.fillText(nA + ' ' + s.pts[0] + '  —  ' + s.pts[1] + ' ' + nB + '  · gana quien llegue a 4', 400, 40); if (s.msg) { x.font = '800 18px system-ui'; x.fillText(s.msg, 400, 410); } x.textAlign = 'start'; });
+      return cv(ref);
+    }
+    const JUEGOS = [['basquet', '🏀', 'Básquet 1 vs 1', 'Suelten la tecla en la zona verde. 5 tiros cada uno; la zona se achica.', 'J1: F · J2: ENTER', Basquet], ['penales', '⚽', 'Penales', 'Uno patea y el otro ataja, eligiendo en secreto izquierda, centro o derecha.', 'J1: A S D · J2: ← ↓ →', Penales], ['paint', '🎨', 'Paintball en equipo', 'Juntos contra los robots: 18 puntos antes de que se acaben las vidas. Tiro a la cabeza = 2 puntos (y rompe el casco).', 'J1: WASD + F · J2: flechas + ENTER', Paint], ['tenis', '🎾', 'Tenis de mesa', 'Devuelvan la pelota: si pega en el borde de la paleta sale con más ángulo. Gana quien llegue a 7.', 'J1: W S · J2: ↑ ↓', Tenis], ['motos', '🏍', 'Motos de luz', 'Cada moto deja una estela. Encierren al rival sin chocar con nada. Gana quien llegue a 3.', 'J1: WASD · J2: flechas', Motos], ['reflejos', '⚡', 'Reflejos', 'El círculo se pone verde de repente: el primero en tocar gana. Si tocan antes, el punto es del otro.', 'J1: F · J2: ENTER', Reflejos]];
     return function Minijuegos(p) {
       const [j, setJ] = useState(null), [res, setRes] = useState(null), [k, setK] = useState(0);
       const jugar = id => { if (!p.gastar(COSTO)) return; setRes(null); setJ(id); setK(k + 1); };
       const fin = (id, r) => { let t, premio = 0; if (id === 'paint') { premio = r[1] ? 6 : Math.floor(r[0] / 4); t = r[1] ? '¡Misión cumplida en equipo! ' + r[0] + ' puntos, ' + r[2] + ' tiros a la cabeza.' : 'Se acabó: ' + r[0] + ' puntos. ¡Inténtenlo otra vez!'; } else { const g = r[0] === r[1] ? 'Empate' : 'Gana ' + (r[0] > r[1] ? p.nA : p.nB); t = g + ' · ' + r[0] + ' a ' + r[1]; premio = 1; } if (premio) p.premiar(premio); setRes(t + (premio ? ' · +' + premio + ' monedas' : '')); };
       const J = JUEGOS.find(x => x[0] === j);
       return D({ display: 'flex', flexDirection: 'column', gap: 14, color: '#fff', maxWidth: 960, margin: '0 auto', width: '100%' },
-        D({ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }, D({ fontSize: 24, fontWeight: 900, flex: 1 }, J ? J[1] + ' ' + J[2] : '🎮 Minijuegos'), D({ background: '#1b2b52', borderRadius: 999, padding: '6px 14px', fontWeight: 900, color: '#f2c21b' }, '🪙 ' + p.coins + ' monedas'), J ? Btn('← Elegir otro', () => setJ(null), { bg: '#38d6ff' }) : null, Btn('✕ Volver al colegio', p.onClose, { bg: '#fff' })),
+        D({ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }, D({ fontSize: 24, fontWeight: 900, flex: 1 }, J ? J[1] + ' ' + J[2] : '🎮 Minijuegos'), D({ background: '#1b2b52', borderRadius: 999, padding: '6px 14px', fontWeight: 900, color: '#f2c21b', whiteSpace: 'nowrap', flex: 'none' }, '🪙 ' + p.coins + ' monedas'), J ? Btn('← Elegir otro', () => setJ(null), { bg: '#38d6ff' }) : null, Btn('✕ Volver al colegio', p.onClose, { bg: '#fff' })),
         J ? D({ display: 'flex', flexDirection: 'column', gap: 10 }, D({ textAlign: 'center', fontWeight: 800, color: '#b9c7e6' }, J[3] + '  ·  ' + J[4]), h(J[5], { key: k, nA: p.nA, nB: p.nB, fin: r => fin(J[0], r) }), res ? D({ textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'center' }, D({ fontSize: 22, fontWeight: 900, color: '#2ee86d' }, res), Btn('Jugar otra vez (' + COSTO + ' 🪙)', () => jugar(J[0]), { dis: p.coins < COSTO })) : null)
-          : D({ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(240px,1fr))', gap: 12 }, ...JUEGOS.map(([id, ic, n, d, c]) => D({ key: id, background: '#13244a', border: '1px solid #2a4278', borderRadius: 16, padding: 16, display: 'flex', flexDirection: 'column', gap: 8 }, D({ fontSize: 44 }, ic), D({ fontSize: 20, fontWeight: 900 }, n), D({ fontSize: 14, color: '#b9c7e6', lineHeight: 1.4, flex: 1 }, d), D({ fontSize: 13, fontWeight: 900, color: '#38d6ff' }, '⌨ ' + c), Btn('Jugar · ' + COSTO + ' 🪙', () => jugar(id), { dis: p.coins < COSTO })))),
+          : D({ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(240px,1fr))', gap: 12 }, ...JUEGOS.map(([id, ic, n, d, c]) => D({ key: id, background: 'linear-gradient(160deg,#18305f,#0d1a36)', border: '1px solid #2a4278', boxShadow: '0 8px 24px rgba(0,0,0,.25)', borderRadius: 18, padding: 16, display: 'flex', flexDirection: 'column', gap: 8 }, D({ fontSize: 44 }, ic), D({ fontSize: 20, fontWeight: 900 }, n), D({ fontSize: 14, color: '#b9c7e6', lineHeight: 1.4, flex: 1 }, d), D({ fontSize: 13, fontWeight: 900, color: '#38d6ff' }, '⌨ ' + c), Btn('Jugar · ' + COSTO + ' 🪙', () => jugar(id), { dis: p.coins < COSTO })))),
         !J ? D({ textAlign: 'center', color: '#8fa0c4', fontSize: 14 }, 'Las monedas se ganan resolviendo retos, chips y cofres. Cada partida cuesta ' + COSTO + ' monedas. Los minijuegos no cambian la nota.') : null);
     };
   } };
