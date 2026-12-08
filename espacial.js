@@ -188,7 +188,7 @@
     const w = window, I = w.INV, DD = w.MUNDO_DATOS;
     if (!I || !I.MAQ || !I.MAQ['3BGU'] || !I.make || !DD) return setTimeout(espera, 60);
     if (I._esp) return; I._esp = 1;
-    const prev = I.make; I.make = function (React) { const o = prev(React); Object.assign(o, make(React)); if (w.RAZJ) Object.assign(o, w.RAZJ(React)); return o; };
+    const prev = I.make; I.make = function (React) { const o = prev(React); Object.assign(o, make(React)); if (w.RAZJ) Object.assign(o, w.RAZJ(React)); if (w.CREAJ) Object.assign(o, w.CREAJ(React)); return o; };
     const M = I.MAQ['3BGU'], k = M.findIndex(q => q[4] === 'sim'), nuevos = LISTA.map(([id, n, ic]) => [id, n, ic, '#0e9f8e', 'esp']);
     M.splice(k < 0 ? M.length : k, 0, ...nuevos);
     if (I.SEC && I.SEC['3BGU'] && !I.SEC['3BGU'].some(s => s[0] === 'esp')) { const S = I.SEC['3BGU'], j = S.findIndex(s => s[0] === 'sim'); S.splice(j < 0 ? S.length : j, 0, ['esp', '🧊 Razonamiento espacial', 'Cubos, vistas, desarrollos y rotación mental']); }

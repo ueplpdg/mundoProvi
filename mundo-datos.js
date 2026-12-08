@@ -4,13 +4,13 @@
   D.CURSOS = [['8vo', '8vo EGB', '⚙️', 'a8'], ['9no', '9no EGB', '🤖', 'a9'], ['10mo', '10mo EGB', '📏', 'a10'], ['3BGU', '3ro BGU', '🎓', 'a3']];
   D.PAR = { '8vo': ['A', 'B', 'C', 'D'], '9no': ['A', 'B', 'C', 'D'], '10mo': ['A', 'B', 'C', 'D', 'E'], '3BGU': ['A', 'B', 'C'] };
   D.RAMAS = { mec: ['Mecánica', '⚙️', '#f2c21b'], ele: ['Electrónica', '⚡', '#38d6ff'], alg: ['Algoritmos', '🧭', '#a66bff'], med: ['Medición y diseño', '📐', '#2ee86d'], num: ['Números', '🔢', '#ff8a3d'], log: ['Lógica', '🧠', '#ff6b9a'], len: ['Lenguaje', '📚', '#5dade2'] };
-  D.RAMA = { eng: 'mec', fue: 'mec', pol: 'mec', pal: 'mec', lib: 'mec', mov: 'mec', mec: 'mec', cab: 'ele', pwm: 'ele', ctl: 'alg', seg: 'alg', med: 'med', cal: 'med', dib: 'med', fab: 'med', num: 'num', log: 'log', abs: 'log', ver: 'len', sim: 'log' };
+  D.RAMA = { blq: 'alg', cad: 'med', eng: 'mec', fue: 'mec', pol: 'mec', pal: 'mec', lib: 'mec', mov: 'mec', mec: 'mec', cab: 'ele', pwm: 'ele', ctl: 'alg', seg: 'alg', med: 'med', esp: 'med', cal: 'med', dib: 'med', fab: 'med', num: 'num', log: 'log', abs: 'log', ver: 'len', sim: 'log' };
   // Sección del reto → lugar del colegio
   D.LUGAR = {
-    '8vo': { eng: 'lab', fue: 'patio', pol: 'bar', pal: 'grader', mov: 'capilla', lib: 'rector' },
-    '9no': { cab: 'lab', pwm: 'capilla', ctl: 'patio', seg: 'bar', mec: 'biblio' },
-    '10mo': { med: 'rector', cal: 'lab', dib: 'biblio', fab: 'bar' },
-    '3BGU': { num: 'biblio', log: 'capilla', abs: 'grader', ver: 'bar', sim: 'rector' }
+    '8vo': { blq: 'lab', eng: 'lab', fue: 'patio', pol: 'bar', pal: 'grader', mov: 'capilla', lib: 'rector' },
+    '9no': { blq: 'lab', cab: 'lab', pwm: 'capilla', ctl: 'patio', seg: 'bar', mec: 'biblio' },
+    '10mo': { cad: 'lab', med: 'rector', cal: 'lab', dib: 'biblio', fab: 'bar' },
+    '3BGU': { num: 'biblio', log: 'capilla', abs: 'grader', ver: 'bar', esp: 'lab', sim: 'rector' }
   };
   D.NLUGAR = { lab: 'Laboratorio', patio: 'Patio y cancha', bar: 'Bar y comedor', grader: 'Graderío', capilla: 'Capilla', rector: 'Rectorado', biblio: 'Biblioteca', banos: 'Baños', entrada: 'Entrada', aulas: 'Pasillo de aulas' };
   D.GUIA = 3; // retos del camino guiado antes de abrir el mundo
